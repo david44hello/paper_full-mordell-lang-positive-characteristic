@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "FullML",
+  "definition_names": [],
+  "theorem_names": [
+    "FullML.lemma_2_1_torsion_count",
+    "FullML.lemma_2_2_annihilator",
+    "FullML.sec3_2_frobenius_polynomial",
+    "FullML.sec3_2_division_hull",
+    "FullML.sec5_1_scale_decomposition",
+    "FullML.sec5_1_last_index",
+    "FullML.sec5_1_adapted_basis",
+    "FullML.lemma_6_3_index_bound",
+    "FullML.lemma_6_3_exponent",
+    "FullML.prop_6_4_eq12",
+    "FullML.prop_6_4_tate_kernel",
+    "FullML.prop_6_4_torsion_adjust",
+    "FullML.sec7_1_graded_piece",
+    "FullML.thm_7_1_frobenius_limit",
+    "FullML.sec7_3_directed_primes",
+    "FullML.lemma_7_2_ideal_eq_bot",
+    "FullML.lemma_7_2_projector",
+    "FullML.lemma_7_2_tangent",
+    "FullML.sec8_companion",
+    "FullML.sec8_companion_shift",
+    "FullML.sec8_1_limit_relation",
+    "FullML.sec8_1_tensor_independence"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

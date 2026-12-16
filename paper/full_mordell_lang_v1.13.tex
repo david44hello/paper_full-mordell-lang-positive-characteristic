@@ -1,0 +1,734 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false,hyperfootnotes=false]{hyperref}
+
+\hypersetup{
+  pdftitle={The Full Mordell--Lang Conjecture Proved in Positive Characteristic},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\loc}{loc}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Spf}{Spf}
+\DeclareMathOperator{\ev}{ev}
+\DeclareMathOperator{\chr}{char}
+
+\title[Full Mordell--Lang in Positive Characteristic]{The Full Mordell--Lang Conjecture \\ Proved in Positive Characteristic}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 15, 2026. This version: December 15, 2026.}}
+\subjclass[2020]{Primary 11G10, 14G17; Secondary 14K12, 14K15, 14L05, 14G05}
+\keywords{Mordell--Lang conjecture, semiabelian varieties, positive characteristic, formal groups, division points}
+
+\begin{document}
+
+\begin{abstract}
+We prove the full Mordell--Lang conjecture for every semiabelian variety over an algebraically closed field of positive characteristic $p$. Suppose a subgroup of finite rational rank meets an irreducible closed subvariety densely. Then a translate of that subvariety is the full inverse image of a subvariety over the algebraic closure of the prime field under a surjective homomorphism from a semiabelian subvariety onto a constant semiabelian variety. In this way, we remove the prime-to-$p$ division condition from Hrushovski's theorem, with no condition on the Newton polygon, the constant part, or the dimension. Over a completed perfection, we compare the kernel of reduction with the special fiber in two ways: we use compatible division towers for points that leave compact sets, and we use a formal-group isomorphism for the compact part; we then separate the two loci by valuations of formal series. Twenty-two algebraic steps in the proof are verified in Lean~4.\footnotemark
+\end{abstract}
+
+\maketitle
+\setcounter{footnote}{1}
+\footnotetext[1]{Theorems A and B are not formalized: the geometry of semiabelian varieties and their formal groups is left to the paper. We verify 22 algebraic steps of their proof in Lean~4, among them the counting and exponent steps of Lemma~6.3, the group calculations in Proposition~6.4, the ideal argument for smoothness in Lemma~7.2 after coordinate elimination, and the independence argument of \S8.1, each with its geometric inputs as explicit hypotheses. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13/lean}}
+
+\section{Introduction}
+
+The Mordell--Lang conjecture goes back to Lang~\cite{Lan60}, and it joins Mordell's conjecture on rational points of curves with the Manin--Mumford conjecture on torsion points. Over an algebraically closed field of characteristic zero, let $G$ be a semiabelian variety, let $\Gamma \subseteq G$ be a subgroup of finite rank, and let $X \subseteq G$ be an irreducible closed subvariety such that $X \cap \Gamma$ is dense in $X$. Then $X$ is a translate of a semiabelian subvariety. This is a theorem of Faltings~\cite{Fal91,Fal94}, McQuillan~\cite{McQ95}, and Vojta~\cite{Voj96}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_ml_landscape.pdf}
+\caption{Positive-characteristic Mordell--Lang coverage across subgroup divisibility and semiabelian variety class. (a)~Previously known results cover finitely generated subgroups and prime-to-$p$ division hulls~\cite{Hru96,Zie15}, varieties isogenous to a model over a finite field (including supersingular abelian varieties)~\cite{GM06}, and partial cases of ordinary abelian varieties~\cite{Ros15,Ros20}. (b)~This paper proves the full finite-rank conjecture (Theorem~A) across the entire remaining open region for every semiabelian variety, every Newton polygon, and every prime $p$.}
+\label{fig:landscape}
+\end{figure}
+
+When the characteristic $p$ is positive, that statement fails, since Frobenius creates infinite non-coset intersections on varieties over finite fields. Over $\mathbb{F}_p(t)$, for example, the line $x + y = 1$ in $\mathbb{G}_m^2$ contains the points
+\[
+\bigl(t^{p^m}, (1-t)^{p^m}\bigr) \qquad (m \ge 0).
+\]
+After the characteristic-$p$ conjecture of Abramovich and Voloch~\cite{AV92}, Hrushovski~\cite{Hru96} showed by model theory that every extra component comes from a constant model over $\overline{\mathbb{F}}_p$, provided $\Gamma$ lies in the prime-to-$p$ division hull of a finitely generated subgroup. His proof does not handle unbounded $p$-power denominators. Ghioca and Moosa~\cite{GM06} stated the full finite-rank conjecture with no condition on $p$-power division (Conjecture~1.2 of~\cite{GM06}, restated as Conjecture~1.1 of Ziegler~\cite{Zie15}), and they proved it when $G$ is defined over a finite field~\cite[Theorem~3.11]{GM06}. By isogeny invariance, their theorem also holds for every semiabelian variety isogenous to a constant one, including supersingular abelian varieties~\cite[Remark~6.4]{Zie15}. For curves in abelian varieties, we refer to Fehm and Petersen~\cite{FP19}. R\"ossler~\cite{Ros15,Ros20} proved the conjecture for ordinary abelian varieties over function fields of curves under extra geometric hypotheses, and Ziegler~\cite[Theorem~6.9]{Zie15} reduced the ordinary case to a descent conjecture~\cite[Conjecture~6.2]{Zie15}. The general finite-rank conjecture has remained open since~\cite{Hru96}.
+
+We settle this conjecture unconditionally in every characteristic $p > 0$. Throughout the paper, we use additive notation for a semiabelian variety, meaning an extension of an abelian variety by a torus. Over an algebraically closed field $L$ of characteristic $p > 0$, we call a variety \emph{constant} if it has a model over $\overline{\mathbb{F}}_p$, with that model understood whenever we speak of constant points. We call an irreducible closed subvariety $X$ of $G$ \emph{special} if there exist $a \in G(L)$, a semiabelian subvariety $H \subseteq G$, a surjective homomorphism $\pi : H \to H_0$ onto a constant semiabelian variety $H_0$, and a constant closed subvariety $X_0 \subseteq H_0$ such that
+\begin{equation}\label{eq:special}
+X = a + \pi^{-1}(X_0).
+\end{equation}
+Here we take inverse images of subvarieties with reduced structure.
+
+\begin{theoremA}
+Let $G/L$ be a semiabelian variety over an algebraically closed field $L$ of characteristic $p > 0$, and let $\Gamma \subseteq G(L)$ be a subgroup of finite rank. Every irreducible closed subvariety $X \subseteq G$ with $X(L) \cap \Gamma$ Zariski dense in $X$ is special.
+\end{theoremA}
+
+Here finite rank means
+\[
+\dim_{\mathbb{Q}}(\Gamma \otimes_{\mathbb{Z}} \mathbb{Q}) < \infty.
+\]
+Lifting a rational basis of $\Gamma \otimes_{\mathbb{Z}} \mathbb{Q}$ places $\Gamma$ inside the division hull of a finitely generated subgroup, with no bound on the powers of $p$ in the denominators. In Theorem~A, we make no assumption on the Newton polygon, the constant part, or the dimension of $G$ or $X$, and the statement holds for $p = 2$ as well. We summarize the earlier partial results in positive characteristic in Figure~\ref{fig:landscape} and Table~\ref{tab:milestones}.
+
+\begin{table}[t]
+\centering
+\caption{Milestones on the Mordell--Lang conjecture for semiabelian varieties $G$ and irreducible subvarieties $X \subseteq G$ meeting a subgroup $\Gamma \subseteq G(L)$ densely.}
+\label{tab:milestones}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Work & Char. & Subgroup $\Gamma$ & Geometric scope \\
+\midrule
+Faltings, McQuillan, Vojta~\cite{Fal91,Fal94,McQ95,Voj96} & $0$ & Full finite rank & All $G$ \\
+Hrushovski~\cite{Hru96} & $p > 0$ & Prime-to-$p$ hull & All $G$ \\
+Moosa--Scanlon~\cite{MS04} & $p > 0$ & Finitely generated & Constant $G$ over $\overline{\mathbb{F}}_p$ \\
+Pink--R\"ossler~\cite{PR04} & $p > 0$ & Torsion ($G_{\mathrm{tors}}$) & All $G$ \\
+Ghioca--Moosa~\cite{GM06} & $p > 0$ & Full finite rank & $G$ isogenous to constant \\
+Ziegler~\cite{Zie15} & $p > 0$ & Finitely generated & All $G$ \\
+R\"ossler~\cite{Ros15,Ros20} & $p > 0$ & Full finite rank & Some ordinary abelian $G$ \\
+Fehm--Petersen~\cite{FP19} & $p > 0$ & Full finite rank & Curves in abelian $G$ \\
+\textbf{This paper (Theorem~A)} & $p > 0$ & \textbf{Full finite rank} & \textbf{All $G$, any Newton polygon} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prior results and strategy}\label{subsec:prior-strategy}
+
+We use only three published inputs: Ghioca--Moosa~\cite{GM06}, Pink--R\"ossler~\cite{PR04}, and Ziegler~\cite{Zie15}. In Section~\ref{sec:criteria}, we prove two criteria for specialness using~\cite{PR04}: dense torsion (Lemma~\ref{lem:special-criteria}) and companion isogenies (Lemma~\ref{lem:companion-isogeny}). In Section~\ref{sec:local}, we use~\cite[Theorem~2.2]{GM06} and~\cite[Proposition~4.19]{Zie15} to reduce Theorem~A to Theorem~B. That local theorem treats a finite-rank subgroup inside $U_{\mathcal{E}}(K)$ for a nice model $\mathcal{E}$ over $k[[t]]$, where $K$ is a completed perfection. Ziegler~\cite[\S6]{Zie15} handled finitely generated subgroups by formal methods and identified the descent obstacle for $p$-power division points. Here we bypass descent by working directly with sequences of points and evaluating all series inside complete valued fields.
+
+\subsection{Outline of the proof}\label{subsec:outline}
+
+Two opposite limiting behaviors occur at once over a perfect closure. Already in the multiplicative formal group $\widehat{\mathbb{G}}_m$ with formal parameter $T - 1$ over the completed perfection $K$ of Section~\ref{sec:local}, the $q^n$-th root $(1 + t)^{q^{-n}} = 1 + t^{q^{-n}}$ has valuation
+\[
+v(t^{q^{-n}}) = q^{-n} \longrightarrow 0^+,
+\]
+so these points escape every compact subset toward the boundary of the open unit ball. Forward Frobenius iterates $(1 + t)^{q^n} = 1 + t^{q^n}$, however, satisfy $v(t^{q^n}) = q^n \to +\infty$ and tend rapidly to the identity. Both regimes are present inside a single sum of division points.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_dual_comparison.pdf}
+\caption{Opposite Frobenius valuation regimes and dual comparisons in Theorem~B. (a)~On $x_n = a_n + b_n \in V_M$, the Frobenius depth law $\log_q \ell(F^h w) = h + \log_q \ell(w)$ separates negative scales ($h_{i,n} \to -\infty$, controlled by the tower map $\lambda$) from positive scales ($h'_{i,n} \to +\infty$, controlled by the formal-group isomorphism $\Psi$). (b)~Both comparisons produce special loci $Z$ and $Y$; projective limits on $Y$ force joint independence $\loc_C(u_n, v_n) = Z \times Y$, yielding $X = \overline{Z + Y}$.}
+\label{fig:dual}
+\end{figure}
+
+We separate the two scales by comparing $U_{\mathcal{E}}(K)$ with the kernel of reduction $U_B(K)$ of the constant special fiber $B$ in two independent ways (Figure~\ref{fig:dual}):
+\[
+\lambda : U_B(K) \xrightarrow{\;\sim\;} U_{\mathcal{E}}(K) \quad (\text{Section~\ref{sec:towers}}), \qquad
+\Psi : \widehat{B}_{\mathcal{O}_K} \xrightarrow{\;\sim\;} \widehat{\mathcal{E}}_{\mathcal{O}_K} \quad (\text{Section~\ref{sec:local}}).
+\]
+We build $\lambda$ from compatible $p$-division towers modulo $t$, so we control boundary-escaping points by specializing entire towers. We take $\Psi$ from~\cite{Zie15}, so we control the compact remainder by evaluating bounded power series. We use only continuity of the composite change of comparison $\Psi^{-1} \circ \lambda$ on a compact module; we never need $\lambda$ and $\Psi$ to agree.
+
+Proposition~\ref{prop:boundary} lets us split an ultrafilter-indexed dense sequence $P_n \in X(C) \cap \Gamma$ as
+\[
+P_n = u_n + v_n, \qquad u_n = \lambda(a_n), \quad v_n = \lambda(b_n),
+\]
+where $a_n$ carries the negative scales and $b_n$ converges to $b$ in a compact module. Two issues remain: metric convergence of $u_n$ to an algebraic locus $Z$ does not by itself force $u_n \in Z$, and two sequences dense in $Z$ and $Y$ separately need not be jointly dense in $Z \times Y$. Section~\ref{sec:metric} proves a uniform index bound at every level of the $p$-division tower (Lemma~\ref{lem:index}), from which we obtain exact membership $u_n \in Z$ and prove that $Z$ is special via dense torsion (Proposition~\ref{prop:Z-special}). Sections~\ref{sec:compact} and~\ref{sec:compact-locus} establish a positive-scale formal-series separation theorem (Theorem~\ref{thm:compact}) and a characteristic-$p$ smoothness lemma (Lemma~\ref{lem:smooth}), showing that $Y$ is special via a companion isogeny and that finite tuples of regular functions near $\lambda(b)$ have classical projective limits over $C$ (Proposition~\ref{prop:Y-special}). Section~\ref{subsec:independence} uses these projective limits to normalize any putative relation $\sum f_i(v_n) g_i(u_n) = 0$ without losing nontriviality, so $\loc_C(u_n, v_n) = Z \times Y$ and $X = \overline{Z + Y}$.
+
+\section{Two criteria for specialness}\label{sec:criteria}
+
+We prove two criteria for special subvarieties in the sense of~\eqref{eq:special}. Later, we use Lemma~\ref{lem:special-criteria} (dense torsion) to show that the boundary locus $Z$ is special in Proposition~\ref{prop:Z-special}, and Lemma~\ref{lem:companion-isogeny} (invariance under an isogeny) to show that the compact locus $Y$ is special in Proposition~\ref{prop:Y-special}.
+
+\begin{lemma}\label{lem:special-criteria}
+An irreducible closed subvariety $X \subseteq G$ is special in the sense of~\eqref{eq:special} if and only if some translate of $X$ contains a Zariski-dense set of torsion points. This property holds for closures of sums and for closures of homomorphic images of special subvarieties. If $\varphi : G_1 \to G_2$ is an isogeny and $X \subseteq G_1$ is irreducible and closed, then $X$ is special if and only if $\varphi(X)$ is special. Moreover, for any extension $L' / L$ of algebraically closed fields, $X$ is special over $L$ if and only if $X_{L'}$ is special over $L'$.
+\end{lemma}
+
+\begin{proof}
+First, we check that torsion is dense in every semiabelian variety $G$. Let $H_1$ be the Zariski closure of the prime-to-$p$ torsion of $G$, and let $H_1^\circ$ be its connected reduced identity component. Its torus rank $t_1$ and abelian dimension $g_1$ satisfy $t_1 \le t$ and $g_1 \le g$, where $t$ and $g$ are the corresponding invariants of $G$. For any prime $\ell \ne p$ and every $m \ge 1$, we have
+\[
+|G[\ell^m]| = \ell^{m(t + 2g)}, \qquad |H_1[\ell^m]| \le [H_1 : H_1^\circ] \, \ell^{m(t_1 + 2g_1)}.
+\]
+Since $G[\ell^m] \subseteq H_1[\ell^m]$ for all $m \ge 1$ and $[H_1 : H_1^\circ]$ is fixed, we obtain $t_1 = t$, $g_1 = g$, and hence $H_1^\circ = G$.
+
+Every constant point on a constant semiabelian variety is torsion. Under a surjective homomorphism $\pi : H \to H_0$, each torsion point $y \in H_0$ lifts to a torsion point of $H$, and the torsion lifts are dense in $\pi^{-1}(y)$. Indeed, let $x \in H$ be a lift of $y$, and set $N_0 = (\ker \pi)^\circ_{\mathrm{red}}$. For some integer $N \ge 1$, we have $[N]x \in N_0$. Inside $N_0$, we choose $z \in N_0$ with $[N]z = [N]x$; then $x - z$ is a torsion point in $\pi^{-1}(y)$. When we translate $x - z$ by the dense torsion of $N_0$, we obtain dense torsion on the connected component of $\pi^{-1}(y)$ containing $x$, and the same argument on each component covers all of $\pi^{-1}(y)$. Since $\pi$ is open after any base change, every subvariety of the form~\eqref{eq:special} has a translate with dense torsion.
+
+Conversely, suppose that $X$ is irreducible and has a translate with dense torsion. We set $B = \Stab(X)^\circ_{\mathrm{red}}$ and write $\bar{X}$ for the image of $X$ in $G/B$. By Pink and R\"ossler~\cite[Theorem~3.6(b)]{PR04}, a translate of $\bar{X}$ is of the form $h(W)$, where $W$ is a constant subvariety of a constant semiabelian variety $B_0$ and $h : B_0 \to G/B$ is a homomorphism with finite kernel. Since all torsion of $B_0$ is constant, $(\ker h)_{\mathrm{red}}$ is constant. We set $\bar{B}_0 = B_0 / (\ker h)_{\mathrm{red}}$ and obtain a homomorphism
+\[
+\bar{h} : \bar{B}_0 \longrightarrow \bar{h}(\bar{B}_0) \subseteq G/B
+\]
+whose kernel is finite and connected. Since its augmentation ideal is nilpotent, some relative Frobenius $F^e$ on $\bar{B}_0$ annihilates $\ker \bar{h}$ and hence factors through $\bar{h}(\bar{B}_0)$. Thus we obtain a surjective homomorphism
+\[
+\bar{h}(\bar{B}_0) \longrightarrow \bar{B}_0^{(p^e)}
+\]
+that is bijective on geometric points. Under this homomorphism, $h(W)$ is the full preimage of the constant image of $W$. We take the preimage along $G \to G/B$ and lift the translation. Thus we obtain~\eqref{eq:special}. Indeed, the preimage of $\bar{h}(\bar{B}_0)$ is connected since $G \to G/B$ is smooth with connected fibers, and $X$ is saturated under $B$. Notice that we do not need dense torsion for this step from a finite-kernel image $h(W)$ to~\eqref{eq:special}. Even if we allow a disconnected source group in~\eqref{eq:special}, we obtain the same class, since we may restrict to the component that contains $X$ and translate by a point of the kernel (the identity component still surjects onto $H_0$).
+
+By the same torsion-lifting and saturation argument, if the image of $X$ modulo $B$ has a translate with dense torsion, then $X$ itself has such a translate. For sums and homomorphic images, we take Zariski closures of the images of dense torsion sets. For an isogeny $\varphi : G_1 \to G_2$, suppose that $\varphi(X)$ has a translate with dense torsion. We lift that translation to $G_1$. Every preimage of a torsion point is torsion, and any proper closed subset of $X$ has image of strictly smaller dimension than $\varphi(X)$. Hence torsion is dense in the lifted translate of $X$.
+
+Finally, let $L' / L$ be an extension of algebraically closed fields. Since each kernel $[N]$ is finite, every torsion point of $G(L')$ already lies in $G(L)$. Thus if a translate of $X_{L'}$ has dense torsion, then that translate is defined over $L$, since it is the Zariski closure of those torsion points. By Chevalley's theorem (where we project the non-inclusion loci), the set of translations that map one closed subvariety into another is constructible, so we obtain such a translation over $L$ as well. Since Zariski density holds over $L$ if and only if it holds over $L'$, we conclude that specialness holds over $L$ if and only if it holds over $L'$.
+\end{proof}
+
+\begin{lemma}\label{lem:companion-isogeny}
+Let $\Phi$ be an isogeny of a semiabelian variety $G$ over $L$, and suppose that $P(\Phi) = 0$ for an integral polynomial $P \in \mathbb{Z}[T]$ that has no root of unity among its roots. Then every irreducible closed subvariety $X \subseteq G$ with $\Phi(X) = X$ is special.
+\end{lemma}
+
+\begin{proof}
+We apply Pink and R\"ossler~\cite[Theorem~3.1 and Remark~3.2]{PR04} to the $\Phi$-invariant subvariety $X$. On the image of the weight-zero factor inside $G / \Stab(X)^\circ_{\mathrm{red}}$, by~\cite[Definition~2.1(a)]{PR04} some positive power $\Phi^m$ is the identity. Since $P$ has no root of unity among its roots, $P(T)$ and $T^m - 1$ are coprime in $\mathbb{Q}[T]$. We clear denominators in a B\'ezout identity to obtain polynomials $U, V \in \mathbb{Z}[T]$ and an integer $N \ge 1$ such that
+\[
+U(T) P(T) + V(T) (T^m - 1) = N.
+\]
+Hence multiplication by $N$ annihilates the weight-zero image, so that image is trivial. In~\cite[Theorem~3.1]{PR04}, the remaining factors are constant semiabelian varieties with constant subvarieties after translation, and they map into $G / \Stab(X)^\circ_{\mathrm{red}}$ with finite kernel. By the finite-kernel step of Lemma~\ref{lem:special-criteria}, we conclude that $X$ is special.
+\end{proof}
+
+\section{The local problem}\label{sec:local}
+
+Let $k = \mathbb{F}_q$ be a finite field of characteristic $p$, let $R = k[[t]]$, and set
+\[
+K = \widehat{\bigcup_{j \ge 0} k((t^{1/q^j}))}, \qquad C = \widehat{\overline{k((t))}},
+\]
+where hats denote completion for the valuation normalized by $v(t) = 1$ and $v(0) = +\infty$. Thus $K$ is perfect and complete with residue field $k$, while $C$ is algebraically closed and complete with residue field $\bar{k} = \overline{\mathbb{F}}_p$. Whenever needed below, we enlarge $k$ finitely inside $\bar{k}$ and pass to the corresponding finite unramified enlargement of $K$ inside $C$.
+
+Let $\mathcal{E}/R$ be an extension of an abelian scheme by a torus, with generic fiber $E$ and special fiber $B$. For any complete valued extension $D$ of $K$, we write $U_{\mathcal{E}}(D)$ and $U_B(D)$ for the kernels of reduction on integral points, using the constant model of $B$ over $R$. In formal parameters at the identity, points of $U_{\mathcal{E}}(D)$ and $U_B(D)$ are tuples of elements of positive valuation. For such a point $x = (x_1, \dots, x_g)$, we write
+\[
+\ell(x) = \min_{1 \le j \le g} v(x_j)
+\]
+for its \emph{depth}. Any integral formal change of parameters with an integral inverse preserves $\ell(x)$. When we apply the integral translation series and their inverses, we verify that $\ell(x - y)$ equals the minimum valuation of the coordinate differences between $x$ and $y$.
+
+We call $\mathcal{E}/R$ \emph{nice} in the sense of Ziegler~\cite[Definition~4.13]{Zie15} if its formal $p$-divisible group is completely slope divisible. By~\cite[Propositions~4.10--4.11 and Construction~4.15]{Zie15}, we obtain over $\mathcal{O}_K$ a formal-group isomorphism
+\begin{equation}\label{eq:psi-iso}
+\Psi : \widehat{B}_{\mathcal{O}_K} \longrightarrow \widehat{\mathcal{E}}_{\mathcal{O}_K}
+\end{equation}
+reducing to the identity modulo the maximal ideal, where the hat denotes completion at the identity section of the special fiber. In characteristic $p$, connected $p$-divisible groups are formal Lie groups. From~\cite[Proposition~4.10]{Zie15}, we base-change the unique isomorphism of completely slope divisible groups over $R^{\mathrm{per}}$ to $\mathcal{O}_K = \varprojlim_a R^{\mathrm{per}}/t^a$, then pass to $\Spf(\mathcal{O}_K)$ via~\cite[Proposition~4.11 and Construction~4.15]{Zie15}: we send the compatible maps on finite $p^m$-kernels to parameter jets modulo $t^a$ and take the inverse limit over $a$. We obtain integral formal power series with integral inverses, and we never need one finite level of the perfection containing all coefficients of $\Psi$.
+
+\begin{theoremB}
+Suppose that $\mathcal{E}/R$ is nice, and let $\Gamma \subseteq U_{\mathcal{E}}(K)$ be a subgroup of finite rank. If an irreducible closed subvariety of $E_C$ meets $\Gamma$ densely, then it is special.
+\end{theoremB}
+
+\subsection{Reduction of Theorem A to Theorem B}\label{subsec:reduction}
+
+By Ghioca and Moosa~\cite[Theorem~2.2]{GM06}, it is enough to prove~\cite[Conjecture~2.1]{GM06}, where $G$ and $X$ are defined over a finitely generated subfield $K_0 \subset L$ and $\Gamma \subseteq G(K_0^{\mathrm{perf}})$. If $K_0$ is finite, then $G$ is constant and every point of $\Gamma$ is torsion, so we are done by Lemma~\ref{lem:special-criteria}.
+
+Now suppose that $K_0$ is infinite. We follow~\cite[Proposition~4.19]{Zie15}. We pick finitely many points of $\Gamma$ that span $\Gamma \otimes_{\mathbb{Z}} \mathbb{Q}$. Since
+\[
+[p^e] = V^e \circ F^e
+\]
+with $F^e$ the $e$-th relative Frobenius, we multiply these points by a power of $p$ so that they all lie in $G(K_0)$. Next, we spread out over a smooth integral affine variety over a finite field and shrink to a dense open set $U_0$ on which $G$ extends to a semiabelian scheme $\mathcal{E}_0$, the chosen points extend to sections, and the Newton polygon of the abelian quotient is constant; thus the $p$-rank is constant on $U_0$.
+
+As in~\cite[Proposition~4.19]{Zie15}, we embed $K_0$ into $k((t))$ at a closed point of $U_0$. To check this directly, we lift \'etale coordinates at that closed point to elements of $k[[t]]$ that are algebraically independent in the given residue classes and use henselianity. Then every point of $\Gamma$ is integral over $R^{\mathrm{per}}$. Indeed, some positive integer multiple of each point is integral, and multiplication by any $N \ge 1$ is finite on $\mathcal{E}_0$ (since it factors through multiplication on the abelian scheme and local trivialization of the torus torsors).
+
+We pull $\mathcal{E}_0$ back to $R = k[[t]]$. By~\cite[Proposition~4.19]{Zie15}, we obtain an isogeny over $R$ to a nice model $\mathcal{E}/R$, so that integrality and finite rank are preserved. By Lemma~\ref{lem:special-criteria}, we replace $X$ by its image in $E$. Over $C$, the image of $\Gamma$ is still dense in this image, since we expand the coefficients of any equation over $C$ in a basis over $\overline{K}_0$. Since the reductions of the image points take only finitely many values in $B(k)$ and the image is irreducible, one coset of $U_{\mathcal{E}}(K)$ meets it densely. We translate by the negative of a point in that intersection and apply Theorem~B, so the translated image is special. By Lemma~\ref{lem:special-criteria}, we pass specialness back to $L$ and back across the isogeny, which proves Theorem~A.
+
+\subsection{Division and compact modules}\label{subsec:compact-modules}
+
+From now on, $F$ on any group over $k = \mathbb{F}_q$ is the $q$-power Frobenius map. On $U_B(K)$, $F$ is a homeomorphism with
+\[
+\ell(Fx) = q\,\ell(x).
+\]
+We check that $[N]$ is bijective on $U_B(K)$ and on $U_B(C)$ for every integer $N \ge 1$. Over $C$, we divide in $B(C)$ and lift the point integrally, since the abelian quotient is proper, the torus torsor over $\mathcal{O}_C$ is trivial (as the torus splits), and a torus coordinate is a unit once its $N$-th power is a unit. We subtract the constant reduction of that division point (which is annihilated by $N$). Thus we land in $U_B(C)$. Since all torsion of $B$ is constant, this point is unique. Over $K$, uniqueness over $C$ implies that the point lies in $U_B(K)$, since division is algebraic, all conjugates over $K$ preserve $v$ by henselianity, and $K$ is perfect.
+
+By the same argument, after we enlarge $k$ finitely, any isogeny $\varphi : B_1 \to B_2$ between constant semiabelian varieties is bijective on formal points over $K$, since an infinitesimal kernel has no nonzero $\mathcal{O}_K$-points. Its inverse is also continuous. Indeed, since $\ker \varphi$ is finite, the ideal generated by the pulled-back target coordinates in the source formal ring contains a power of the maximal ideal, so we obtain a constant $\kappa > 0$ such that
+\[
+\ell(x) \ge \kappa \, \ell(\varphi(x)) \qquad (x \in U_{B_1}(K)).
+\]
+When we transport along~\eqref{eq:psi-iso}, we obtain the same bijectivity and continuity with continuous inverse for $[N]$ on $U_{\mathcal{E}}(K)$ and $U_{\mathcal{E}}(C)$.
+
+Since $[p]$ on a formal group in characteristic $p$ has zero linear term, we have
+\[
+\ell([p]x) \ge 2\ell(x),
+\]
+and integral multiplication never lowers depth. When we pass to limits of integer maps, we obtain continuous $\mathbb{Z}_p$-actions on $U_B(K)$ and $U_{\mathcal{E}}(K)$ that are uniform on sets where the depth is bounded away from $0$. We obtain the same action on any smooth commutative formal group over $k$.
+
+On $B$, $F$ satisfies $P(F) = 0$ for a monic polynomial $P \in \mathbb{Z}[T]$ with nonzero constant term and no root of unity among its roots. Indeed, as in~\cite[proof of Theorem~3.6]{PR04}, we take the product of the Weil polynomial of $F$ on the abelian quotient and $T^d - q^d$ on the torus split over $\mathbb{F}_{q^d}$. Hence for any finite set in $U_B(K)$, we adjoin finitely many forward $F$-iterates and take their $\mathbb{Z}_p$-span. Thus we form a compact finitely generated $F$-stable $\mathbb{Z}_p$-module $M \subset U_B(K)$ that contains that set.
+
+Since $M$ is compact and the action is continuous, we know that $M$ carries its usual finitely generated $\mathbb{Z}_p$-module topology. For each $r \ge 0$, since $F$ is injective and $M$ is finitely generated, $F^r M$ is open of finite index in $M$. Since $\ell(Fx) = q\,\ell(x)$, the submodules $F^r M$ shrink uniformly to $0$. Hence they form a basis of open sets at $0$ in $M$. For every $a \ge 0$, we therefore choose $r \ge 0$ with $F^r M \subseteq p^a M$. Hence the union
+\begin{equation}\label{eq:VM}
+V_M = \bigcup_{r \ge 0} F^{-r} M
+\end{equation}
+contains the full division hull of $M$ in $U_B(K)$. Indeed, we invert prime-to-$p$ integers using $\mathbb{Z}_p^\times$, and if $[p^a]x \in M$, then for large $r$ we have $[p^a] F^r x \in p^a M$, so by cancellation we obtain $F^r x \in M$.
+
+\section{Comparing towers}\label{sec:towers}
+
+Modulo $t$, the model $\mathcal{E}$ agrees with the constant special fiber $B$, and multiplying any $O(t)$ discrepancy by $p^m$ raises its depth to at least $2^m$. We now use this contracting property to build the tower isomorphism $\lambda$ that compares $\mathcal{E}$ and $B$ without power-series convergence near the boundary.
+
+For an abelian group $N$, we write $\widetilde{N} = \varprojlim_{[p]} N$. For every complete valued extension $D$ of $K$, we have canonical isomorphisms
+\begin{equation}\label{eq:tower-iso}
+\widetilde{\mathcal{E}(\mathcal{O}_D)} \xrightarrow{\;\sim\;} \widetilde{B(\mathcal{O}_D / t)} \xleftarrow{\;\sim\;} \widetilde{B(\mathcal{O}_D)}.
+\end{equation}
+The common reduction modulo $t$ makes sense since $\mathcal{E}$ is defined over $R = k[[t]]$ with special fiber $B$. If two points of $\mathcal{E}(\mathcal{O}_D)$ agree modulo $t$, then their difference is a formal point of depth at least $1$, and hence multiplying by $p^m$ raises its depth to at least $2^m$. Given a tower $(\bar{z}_i)_{i \ge 0}$ in $\widetilde{B(\mathcal{O}_D/t)}$, we use smoothness over the henselian pair $(\mathcal{O}_D, t)$ (in formal parameters over $R$) to lift $\bar{z}_{i+m}$ arbitrarily to $w_{i+m} \in \mathcal{E}(\mathcal{O}_D)$ and set
+\[
+z_{i,m} = [p^m] w_{i+m}.
+\]
+Consecutive terms $z_{i,m}$ and $z_{i,m+1}$ share an affine chart at their reduction and satisfy $\ell(z_{i,m+1} - z_{i,m}) \ge 2^m$. As $m \to \infty$, we obtain compatible lifts independent of our choices, and by the same depth bound they are unique. When we repeat this construction on $B$, we establish~\eqref{eq:tower-iso}.
+
+We define $\lambda_D : \widetilde{B(\mathcal{O}_D)} \to \mathcal{E}(\mathcal{O}_D)$ by sending a tower on the right of~\eqref{eq:tower-iso} to level zero of the corresponding tower on the left. Since $[p]$ is bijective on $U_B(K)$ and $U_{\mathcal{E}}(K)$, every formal point specifies a unique formal tower, and~\eqref{eq:tower-iso} preserves formal towers at every level. When we restrict $\lambda_K$ to formal points, we obtain a group isomorphism
+\begin{equation}\label{eq:lambda-iso}
+\lambda : U_B(K) \longrightarrow U_{\mathcal{E}}(K).
+\end{equation}
+To verify continuity of $\lambda$ and $\lambda^{-1}$, we fix $m \ge 1$. By Section~\ref{subsec:compact-modules}, if $x \in U_B(K)$ is sufficiently close to zero, then $[p^m]^{-1} x$ has depth at least $1$; hence $\ell(\lambda(x)) \ge 2^m$, and the same argument holds for $\lambda^{-1}$. By continuity, $\lambda$ is $\mathbb{Z}_p$-linear, and both~\eqref{eq:tower-iso} and~\eqref{eq:lambda-iso} commute with finite extensions of $k$.
+
+For any integer $N \ge 1$, reduction to the residue field $\bar{k}$ is bijective on $N$-torsion points over $C$. Indeed, injectivity holds since there is no nonzero formal torsion; for surjectivity, we lift a point $y \in B[N](\bar{k})$ by smoothness to $\tilde{y} \in \mathcal{E}(\mathcal{O}_C)$ and subtract the unique formal $N$-division of $[N]\tilde{y}$. However, reduction to $\bar{k}$ and reduction modulo $t$ do not have the same kernel, so from the residue map alone we cannot match compatible torsion lifts with lifts of a constant tower modulo $t$. In Section~\ref{sec:metric}, we show that specialized images are torsion modulo a stabilizer by using a uniform index bound across the whole tower.
+
+\subsection{Two meanings of a limit}\label{subsec:limits}
+
+We fix an ultrafilter on an index set, write $n$ for the index, and call any set in the ultrafilter a \emph{large set}. We take all limits, bounds, and identities for indexed sequences along this ultrafilter, so an exact identity means equality on a large set. We never take a countable intersection of large sets.
+
+Over a field $\Omega$, the \emph{algebraic locus} of a sequence of points is the smallest closed subvariety over $\Omega$ that contains the points on a large set. When $\Omega$ is algebraically closed, this locus is irreducible by the ultrafilter property and noetherianity; it is the locus of the point in the field ultraproduct. Under any morphism $\varphi$, we have
+\[
+\loc(\varphi(P_n)) = \overline{\varphi(\loc(P_n))}.
+\]
+We also write $\loc_\Omega(x)$ for the smallest closed subvariety over $\Omega$ containing one field-valued point $x$.
+
+To form the metric limit, we quotient the ring of bounded sequences in $C$ by the sequences with $|c_n| \to 0$, with the limit norm
+\[
+\|(c_n)\| = \lim |c_n|.
+\]
+This quotient is a valued field, since any sequence of positive limit norm has bounded inverses on a large set. We write $D$ for its completion, so that $C \hookrightarrow D$ via constant sequences. For an indexed sequence of integral points on a separated model over $\mathcal{O}_C$, a finite affine cover contains the reductions in one chart on a large set. We evaluate a finite list of integral generators and pass relations to the limit; since the model is separated, we obtain an $\mathcal{O}_D$-point independent of the chart. For compatible towers, we take the metric limit level by level. Since the lifts in~\eqref{eq:tower-iso} are unique, $\lambda_D$ commutes with metric limits.
+
+A regular function can be nonzero along a sequence and yet vanish in the metric limit. In Section~\ref{sec:boundary}, we rule this out on $B$ for a well-chosen boundary part $a_n$; in Section~\ref{sec:compact}, we control the varying coefficients that come from its compact part $b_n$.
+
+\section{Separation at the boundary}\label{sec:boundary}
+
+Our next goal is to split any sequence $x_n \in V_M$ into a boundary part $a_n$ and a compact part $b_n$ so that regular functions over $\bar{k}$ cannot take tiny nonzero values at $a_n$. In Lemma~\ref{lem:triv-val}, we deduce from this valuation dichotomy that the metric limit $y_0$ of $a_n$ lies over a trivially valued subfield of $D$, so metric limits and algebraic loci coincide on $B$.
+
+\begin{proposition}\label{prop:boundary}
+Let $M \subset U_B(K)$ be as in Section~\ref{subsec:compact-modules} and let $x_n \in V_M$. After a finite extension of the constant field $k$, we can write
+\begin{equation}\label{eq:decomp}
+x_n = a_n + b_n, \qquad a_n, b_n \in U_B(K),
+\end{equation}
+where $b_n$ lies in a fixed compact finitely generated $\mathbb{Z}_p$-module and converges there, and for every regular function $f$ over $\bar{k}$ on an affine neighborhood of $0$ in $B$, either $f(a_n) = 0$ on a large set or $v(f(a_n)) \to 0$.
+\end{proposition}
+
+\subsection{Scales and finite sums}\label{subsec:scales}
+
+Every nonzero $x \in V_M$ has a unique expression
+\[
+x = F^h w, \qquad h \in \mathbb{Z}, \quad w \in M \setminus FM.
+\]
+Here the submodules $F^r M$ shrink uniformly to zero, and $M \setminus FM$ is compact with depths bounded above and away from zero (if $M \setminus FM$ is empty, then $M = 0$). We call $q^h$ the \emph{scale} of $x$. An ordered list of scales $s_{i,n} = q^{h_{i,n}}$ is \emph{separated} if $s_{i,n} / s_{i+1,n} \to 0$ for every $i$. Any bounded sequence of integer exponents is constant on a large set.
+
+We consider finitely many points $u_{i,n} = F^{h_{i,n}} w_i$ with fixed nonzero $w_i \in U_B(K)$ and separated scales $s_{i,n} = q^{h_{i,n}}$. Since the $\bar{k}$-locus of $w_i$ has a model over a finite extension of $k$, we fix the residue of $h_{i,n}$ modulo its degree over $k$ on a large set and obtain a fixed $\bar{k}$-locus $W_i$ for $u_{i,n}$. By reduction, each $W_i$ passes through $0$, and since $U_B(K)$ has no nonzero constant points, each $W_i$ has positive dimension.
+
+We now prove the valuation formula for a regular function $f$ over $\bar{k}$ near $0$ on $\prod_i W_i$. If the germ of $f$ at $0$ is nonzero, then on a large set we have $f(u_{1,n}, \dots, u_{r,n}) \ne 0$ and
+\begin{equation}\label{eq:val-sum}
+v\bigl(f(u_{1,n}, \dots, u_{r,n})\bigr) = \sum_{i=1}^r c_i s_{i,n},
+\end{equation}
+where $c_i \in \mathbb{Q}_{\ge 0}$ are fixed rational numbers. To show this, we clear a denominator that is a unit at $0$. On affine opens at $0$, we write the numerator as a sum of products of functions of one variable each, so each factor lies in a finite-dimensional $\bar{k}$-vector space $V_i$ of regular functions on $W_i$. We pick a finite field $\mathbb{F}_{q^e}$ over which each $W_i$ and a spanning set of $V_i$ are defined. We fix $h_{i,n} \bmod e$ on a large set and absorb those fixed powers of $F$ into $w_i$. Thus we reduce to exponents $e h'_{i,n}$, whose twists preserve each $V_i$.
+
+In each $V_i$, we pick a $\bar{k}$-basis adapted to $v$ at the adjusted point $w_i$. Since $w_i$ is generic, evaluation at $w_i$ is injective on $V_i$, and since the residue field of $C$ is $\bar{k}$, each graded piece has dimension at most $1$; hence the basis elements have distinct valuations. We let $\mathbb{F}_{q^{e'}}$ be a larger finite field over which this basis is defined. At $u_{i,n} = F^{e h'_{i,n}} w_i$, we twist the basis coefficients by $q^{e h'_{i,n}}$. The twisted elements are still a basis of $V_i$, depend only on $e h'_{i,n} \bmod e'$ (so they are fixed on a large set), and satisfy
+\[
+\phi^{(q^{e h'_{i,n}})}(u_{i,n}) = \bigl(\phi(w_i)\bigr)^{q^{e h'_{i,n}}}.
+\]
+When we compare any two distinct product basis elements at the last index where they differ, we conclude that all product basis elements have distinct valuations on a large set. Hence the numerator has a unique least term, while the denominator has valuation $0$. When we undo the fixed scale shifts, we obtain~\eqref{eq:val-sum}. Thus every nonzero germ has valuation $O(s_{r,n})$ for the last index $r$, and the same bound holds after pullback along any morphism dominant onto the product image.
+
+\subsection{Extraction and a full subgroup}\label{subsec:extraction}
+
+When we remove dominant negative Frobenius terms one by one, the process may never stop at a bounded remainder. In that case, by noetherianity we obtain a finite block of terms whose sum fills a semiabelian subgroup $H \subseteq B_{\bar{k}}$ of positive dimension. We then absorb the $H$-part of the tail into that block and induct on a smaller-dimensional complement $J$.
+
+To carry out this induction on $\dim B$, we write $a_n$ as a sum of finitely many blocks that are ordered by separated scales tending to $0$. Each block is a finite list of consecutive terms $F^{h_{i,n}} w_i$ as in Section~\ref{subsec:scales}, and it is of one of two types. Either it is one single term, or the sum map on the product of its loci is dominant onto a semiabelian subgroup $H \subseteq B_{\bar{k}}$, in which case we allow an error $\delta_n \in U_H(K)$ such that
+\[
+\frac{\ell(\delta_n)}{s_{\mathrm{last},n}} \longrightarrow +\infty.
+\]
+Different blocks may use different powers of $F$, and we write all of their scales as powers of $q$. Whenever $x_n \in F^{l_n} M$, the first retained scale (if any) is at least a fixed positive multiple of $q^{l_n}$.
+
+We proceed by induction on $\dim B$. For $x_n = 0$, we use no blocks. If the exponents $h_{1,n}$ are bounded below on a large set, then $x_n$ lies in a fixed compact module $F^{-N} M$ and converges there, so we set $a_n = 0$ and $b_n = x_n$. Otherwise we have $h_{1,n} \to -\infty$. We write $x_n = F^{h_{1,n}} w_{1,n}$ with $w_{1,n} \in M \setminus FM$. We let $w_1 \in M \setminus FM$ be the ultralimit of $w_{1,n}$ and subtract $u_{1,n} = F^{h_{1,n}} w_1$. Since $F^A M$ is open in $M$, for every fixed $A > 0$ we know that the remainder lies in $F^{h_{1,n} + A} M$ on a large set. We repeat this step as long as the remainder's exponent tends to $-\infty$, so that the scales are separated. If this process stops, then we leave the extracted terms as singleton blocks and set $b_n$ to be the remainder.
+
+Suppose that this process does not stop. For each $j \ge 1$, we let $H_j$ be the closed subgroup generated by $\{W_i : i \ge j\}$. Since finite signed sums of irreducible varieties through $0$ have irreducible closures and form a directed family, each $H_j$ is connected and reduced. By noetherianity, the chain $(H_j)$ stabilizes at a semiabelian subgroup $H$ of positive dimension. We fix $j$ in the stable range and choose $r \ge j$ such that
+\begin{equation}\label{eq:block-fill}
+\overline{W_j + \dots + W_r} = H.
+\end{equation}
+Here the closures $\overline{W_j + \dots + W_m}$ grow through irreducible varieties, so by dimension they stabilize at some $r \ge j$. Every later $W_i$ preserves this stable closure under translation (since inclusion of a translate implies equality). Since the later loci generate $H$, we obtain~\eqref{eq:block-fill}. In the bounds below, we use only the finite list through index $r + 1$.
+
+\subsection{The quotient step and errors}\label{subsec:quotient-step}
+
+We leave the terms before index $j$ as singleton blocks, group indices $j$ through $r$ into one block with~\eqref{eq:block-fill}, and let $z_n$ be the remainder after index $r$. Over $\bar{k} = \overline{\mathbb{F}}_p$, we choose a semiabelian subvariety $J \subseteq B_{\bar{k}}$ complementary to $H$ up to isogeny. Indeed, any extension of an abelian variety by a split torus over $\overline{\mathbb{F}}_p$ splits up to isogeny, since its extension classes lie in the dual abelian variety over $\overline{\mathbb{F}}_p$ and are torsion; hence pullback by a common positive multiple splits it. Inside a product of a torus and an abelian variety, we know that every connected reduced subgroup is a product, since modulo its connected reduced toric kernel it is finite over its abelian image and hence proper and constant in the remaining torus factor. On the connected reduced preimage of $H$, we take complements by character lattices and Poincar\'e reducibility, then map forward to $B_{\bar{k}}$ to obtain $J$.
+
+We enlarge the constants to $\mathbb{F}_{q^d}$ so that $H$, $J$, and the sum isogeny $H \times J \to B$ are all defined over $\mathbb{F}_{q^d}$. By Section~\ref{subsec:compact-modules}, we invert addition on formal points and write
+\[
+z_n = \delta_n + z'_n, \qquad \delta_n \in U_H(K), \quad z'_n \in U_J(K).
+\]
+Both depths are at least a fixed positive multiple of $s_{r+1,n}$, so we absorb $\delta_n$ into the block~\eqref{eq:block-fill}. Since projection to $J$ commutes with $F^d$, we have
+\[
+z'_n \in (F^d)^{\lfloor h_{r+1,n} / d \rfloor} M_J,
+\]
+where $M_J$ is the compact finitely generated $F^d$-stable module that we obtain by projecting $M$. We apply induction to $z'_n$ in $J$ with $F^d$. In this way we obtain the remaining blocks (their first scale is at least a fixed multiple of $s_{r+1,n}$, and hence separated from $s_{r,n}$) and the compact remainder $b_n$, which completes the block setup.
+
+To prove Proposition~\ref{prop:boundary}, we pull $f$ back along addition to the product of the block domains, where we use $H$ itself for any block~\eqref{eq:block-fill}. If the germ is $0$, then we have $f(a_n) = 0$ even when the errors are included. If the germ is nonzero, then it is still nonzero after pullback along all dominant block maps, and without errors we obtain its valuation from~\eqref{eq:val-sum}. Since later scales are larger than earlier scales, an additive bound on $f$ alone cannot stop an earlier block error from hiding a later scale; hence we compare the blocks one basis at a time.
+
+\subsection{Comparing the blocks}\label{subsec:compare-blocks}
+
+On the product of the block domains, we clear a denominator that is nonzero at $0$ and write the numerator as a sum of products of functions from a finite-dimensional $\bar{k}$-space on each block domain. On each block, we pull a basis of its space back along the sum map to the product of loci $W_i$ in that block (on a singleton block, we use the identity map) and clear one common denominator nonzero at $0$. By dominance, this pulled-back basis is linearly independent.
+
+On this one block, we use the product-basis setup of Section~\ref{subsec:scales}. We obtain a finite list of product monomials whose valuation order is fixed on a large set and whose valuations are pairwise distinct, ordered by the last differing index. By row reduction of the pulled-back basis in this ordered list, we obtain a basis on the block domain itself with distinct leading monomials. Since the common denominator is a unit at all formal points, the error-free valuations of these basis elements are pairwise distinct sums as in~\eqref{eq:val-sum}, supported on this block and bounded by a fixed multiple of its last scale.
+
+Now we add the error $\delta_n$ in this block. Since each basis function $\phi$ is regular at $0$ over $\bar{k}$, when we expand in formal coordinates we check that translating by a point of depth $d$ changes $\phi$ by an element of valuation at least $d$:
+\[
+v\bigl(\phi(x + \delta_n) - \phi(x)\bigr) \ge \ell(\delta_n).
+\]
+Since $\ell(\delta_n)$ divided by the block's last scale tends to $+\infty$, adding $\delta_n$ does not change $v(\phi)$ for any basis element $\phi$. Thus we control each block basis valuation before we multiply across distinct blocks.
+
+We form tensor products of these bases across all blocks. The product elements have pairwise distinct valuations on a large set, ordered by the last differing block scale. Since the numerator is a nonzero $\bar{k}$-linear sum of these products, it takes the valuation of a unique least product, which tends to $0$ as all scales tend to $0$. Since the denominator is a unit at $0$, we obtain $v(f(a_n)) \to 0$. This proves Proposition~\ref{prop:boundary}. \qed
+
+\section{From the metric limit to exact membership}\label{sec:metric}
+
+From~\eqref{eq:decomp}, we let $a_{i,n} \in U_B(K)$ be the unique formal $p^i$-division point of $a_n$ in $B$, so that $a_{0,n} = a_n$. We let $y_i \in B(\mathcal{O}_D)$ be the metric limit of $a_{i,n}$ as in Section~\ref{subsec:limits} and write $Y_i \subseteq B_{\bar{k}}$ for the $\bar{k}$-locus of $y_i$. Since multiplication by $p$ is finite, we have
+\[
+[p] Y_{i+1} = Y_i \qquad (i \ge 0).
+\]
+
+\begin{lemma}\label{lem:triv-val}
+The points $y_i$ ($i \ge 0$) are defined over a common trivially valued subfield $L' \subset D$ containing $\bar{k}$. For each fixed $i \ge 0$, we have $a_{i,n} \in Y_i$ on a large set, and the algebraic locus of $a_{i,n}$ over $\bar{k}$ is $Y_i$. Hence $0 \in Y_i$ for every $i \ge 0$.
+\end{lemma}
+
+\begin{proof}
+On a constant affine neighborhood of $0$ in $B$, we see from Proposition~\ref{prop:boundary} that a regular function $f$ over $\bar{k}$ vanishes at $y_0$ if and only if $f(a_n) = 0$ on a large set, and every nonzero value at $y_0$ has norm $1$. Thus the field of definition of $y_0$ inside $D$ is trivially valued, and the algebraic locus of $a_n$ over $\bar{k}$ equals $Y_0$. Each higher point $y_i$ is algebraic over that field. Since the algebraic closure inside $D$ of a trivially valued field is still trivially valued, all $y_i$ lie over one trivially valued subfield $L' \subset D$ containing $\bar{k}$.
+
+For any fixed $i \ge 0$, let $Y'_i$ be the algebraic locus of $a_{i,n}$ over $\bar{k}$. Then $[p^i] Y'_i = Y_0$, and since equations on the affine neighborhood persist at the metric limit, we have $Y_i \subseteq Y'_i$. Since $[p^i] Y_i = Y_0$ and $[p^i]$ is finite, the two irreducible varieties $Y_i$ and $Y'_i$ have the same dimension and hence coincide. When we reduce the formal points $a_{i,n} \in Y_i$, we obtain $0 \in Y_i$.
+\end{proof}
+
+We set
+\begin{equation}\label{eq:Z-def}
+Z = \loc_C\!\bigl(\lambda_D((y_i)_{i \ge 0})\bigr) \subseteq E_C.
+\end{equation}
+Here $\lambda_D((y_i)_{i \ge 0})$ is the metric limit of $\lambda(a_n)$. Below, we prove both that $Z$ is special and that $\lambda(a_n) \in Z$ on a large set.
+
+\subsection{Specializing all levels}\label{subsec:specializing}
+
+We define the set of constant compatible towers
+\[
+\mathcal{S} = \bigl\{ (z_i)_{i \ge 0} : z_i \in Y_i(\bar{k}), \; [p] z_{i+1} = z_i \bigr\}.
+\]
+Since $[p] : Y_{i+1} \to Y_i$ is surjective and $\bar{k}$ is algebraically closed, every point of $Y_m(\bar{k})$ extends to a tower in $\mathcal{S}$. In Proposition~\ref{prop:specialize}, we use the following fact: modulo $t^a$, multiplying by $p^m$ with $2^m \ge a$ removes all ambiguity in the lift, so we can test equations of $Z$ modulo $t^a$ by evaluating a single algebraic function on the finite level $Y_m$.
+
+\begin{proposition}\label{prop:specialize}
+The points $\lambda_C(z)$ for $z \in \mathcal{S}$ belong to $Z$ and are Zariski dense in $Z$. Also, if $w = (w_i)_{i \ge 0}$ is a tower in $\widetilde{B(\mathcal{O}_C)}$ whose level $w_i$ factors through $Y_i$ for every $i \ge 0$, then $\lambda_C(w) \in Z$.
+\end{proposition}
+
+\begin{proof}
+We test an arbitrary closed condition over $C$ at the generic point $\lambda_D((y_i)_{i \ge 0})$ of~\eqref{eq:Z-def}. We choose an affine chart of $\mathcal{E}$ over $R$ (after extending scalars to $\bar{k}$) whose special fiber meets $Y_0$. Since the residue map on the trivially valued field $L'$ is injective and the reduction of $y_0$ is generic on $Y_0$, the point $\lambda_D((y_i)_{i \ge 0})$ lies in this chart, and such charts cover all specializations in question. On the generic fiber of this chart, we write the closed condition via regular functions and multiply each by a nonzero scalar in $C$ to make it integral on the chart.
+
+We fix one such integral function $f$, an integer $a \ge 1$, and an integer $m \ge 1$ with $2^m \ge a$. We cover the preimage of the reduced chart in $Y_m$ under $[p^m]$ by nonempty affine opens $V \subseteq Y_m$, each lying in the special fiber of an affine chart of $\mathcal{E}$, and form the ring
+\[
+A = (\mathcal{O}_C / t^a) \otimes_{\bar{k}} \bar{k}[V].
+\]
+Since $\mathcal{E} \bmod t$ is the constant model of $B$, from the tautological point of $V$ we obtain a point of the latter chart modulo $t$. By smoothness across the nilpotent ideal $(t)$, we lift it to an $A$-point of that chart. When we multiply by $p^m$, we land in the first chart (as we check modulo $t$), so by evaluating $f$ we obtain an element $f_V \in A$. This element is independent of the lift: any difference lies in $(t)$, and when we multiply by $p^m$, all formal parameters map into $(t^{2^m}) = 0$, since $[p]$ is given by integral series with zero linear term.
+
+When we evaluate at $y_m$, we obtain an injective ring homomorphism
+\begin{equation}\label{eq:A-inj}
+A \longrightarrow \mathcal{O}_D / t^a.
+\end{equation}
+Indeed, we write any nonzero tensor in $A$ in a $\bar{k}$-basis of $\bar{k}[V]$, lift its finitely many coefficients to $\mathcal{O}_C$, and divide by a coefficient of smallest valuation $v_0 < a$. Since $L'$ is trivially valued, the residues of the basis values at $y_m$ are linearly independent over $\bar{k}$ (the residue field of $C$), so the evaluated sum has exact valuation $v_0 < a$. Similarly, we take a $\bar{k}$-basis of $\mathcal{O}_C / t^a$ and use reducedness of $V$ to see that evaluation at all $\bar{k}$-points of $V$ is jointly injective on $A$.
+
+By~\eqref{eq:tower-iso}, when we evaluate $f_V$ at $y_m$ we obtain $f(\lambda_D((y_i)_{i \ge 0})) \bmod t^a$, while when we evaluate $f_V$ at $z_m \in V(\bar{k})$ we obtain $f(\lambda_C(z)) \bmod t^a$ for any tower $z \in \mathcal{S}$ through $z_m$. Hence vanishing at the generic lift is equivalent to $f_V = 0$ on every chart for all $a$, which is equivalent to vanishing at all constant lifts $\lambda_C(z)$ ($z \in \mathcal{S}$). We test closed subvarieties in this way and prove the first assertion.
+
+When $f$ vanishes on $Z$, we have $f_V = 0$ in $A$ for every $a$ and every chart. Given a tower $w \in \widetilde{B(\mathcal{O}_C)}$ with each $w_i$ factoring through $Y_i$, we choose an affine chart containing the reduction of $w_0$ (in Proposition~\ref{prop:Z-special} below, a chart containing $0 \in Y_0$) and an open $V \subseteq Y_m$ containing the reduction of $w_m$. Then $w_m$ defines an $\mathcal{O}_C$-point of $V$. We evaluate $f_V = 0$ at this $\mathcal{O}_C/t^a$-point (using the full $\mathcal{O}_C/t$-point of $V$ to compare with~\eqref{eq:tower-iso}, even when $w_m \bmod t$ is nonconstant) and obtain $f(\lambda_C(w)) \equiv 0 \pmod{t^a}$. Since $a \ge 1$ is arbitrary, we conclude that $\lambda_C(w) \in Z$.
+\end{proof}
+
+\subsection{A uniform index bound}\label{subsec:index-bound}
+
+Let $A \subseteq B_{\bar{k}}$ be the connected reduced algebraic subgroup generated by $Y_0$. Since $0 \in Y_0$, $A$ is connected, and every $Y_i$ lies in $A$, since its image in $B_{\bar{k}}/A$ is an irreducible subset of a finite kernel that contains $0$. For each $i \ge 0$, we set
+\[
+I_i = \bigl\{ u \in A[p^i](\bar{k}) : Y_i + u = Y_i \bigr\}.
+\]
+
+\begin{lemma}\label{lem:index}
+There exists an integer $c \ge 0$, independent of $i$, such that
+\begin{equation}\label{eq:index-bound}
+[p^c] A[p^i](\bar{k}) \subseteq I_i \qquad \text{for every } i \ge 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since the closures of finite sums of $Y_0 - Y_0$ stabilize by dimension and are then closed under differences, we obtain an integer $r \ge 1$ such that the signed sum of $r$ copies of $Y_0 - Y_0$ is dense in $A$. Thus we have a function-field inclusion $\bar{k}(A) \hookrightarrow M_0 = \bar{k}(Y_0^{2r})$. We fix a transcendence basis $\mathbf{t}$ of $M_0$ over $\bar{k}(A)$ and set
+\[
+D_0 = [M_0 : \bar{k}(A)(\mathbf{t})],
+\]
+which depends only on $Y_0$.
+
+We fix any $i \ge 0$. Over an algebraic closure of $M_0$, we lift each of the $2r$ coordinates of the generic point of $Y_0^{2r}$ along $[p^i]$ to $Y_i$. Since $[p^i]$ is finite, each lift is generic in $Y_i$. Any conjugate of a lift over $M_0$ differs from it by a point of $A[p^i](\bar{k})$, since the kernel is finite over $\bar{k}$. We deduce that this difference lies in $I_i$, since two translates of $Y_i$ that share a generic point coincide. Thus the signed sum of the $2r$ lifts has at most $|I_i|$ conjugates over $M_0$.
+
+Over $\bar{k}(A)$, this same signed sum is a $p^i$-division point of the generic point of $A$. Since the generic fiber of the finite dominant morphism $[p^i] : A \to A$ is the spectrum of a field, its distinct geometric points form one orbit and a torsor under $A[p^i](\bar{k})$, where we count the separable degree regardless of the scheme length of $\ker[p^i]$. Thus the orbit size over $\bar{k}(A)$ is $|A[p^i](\bar{k})|$. When we pass to $\bar{k}(A)(\mathbf{t})$, we do not change this orbit size; when we extend further by degree $D_0$, we lower it by a factor of at most $D_0$ (since purely inseparable extensions have Galois index $1$). Hence we obtain
+\[
+[A[p^i](\bar{k}) : I_i] \le D_0 \qquad \text{for every } i \ge 0.
+\]
+Since each quotient $A[p^i](\bar{k}) / I_i$ is an abelian $p$-group, we choose any $c \ge 0$ with $p^c \ge D_0$ and obtain~\eqref{eq:index-bound}.
+\end{proof}
+
+\subsection{Two applications of the same bound}\label{subsec:two-apps}
+
+\begin{proposition}\label{prop:Z-special}
+The locus $Z$ in~\eqref{eq:Z-def} is special, and $\lambda(a_n) \in Z$ on a large set.
+\end{proposition}
+
+\begin{proof}
+We fix $c \ge 0$ from~\eqref{eq:index-bound}. For every $i \ge c$, we have the equality of geometric point sets inside $A$,
+\begin{equation}\label{eq:preimage-Yc}
+Y_i = \bigl([p^{i-c}]|_A\bigr)^{-1}(Y_c).
+\end{equation}
+Indeed, we have $[p^{i-c}] Y_i = Y_c$, and by divisibility in $A(\bar{k})$ we obtain $A[p^{i-c}](\bar{k}) = [p^c] A[p^i](\bar{k})$, which preserves $Y_i$ by~\eqref{eq:index-bound}. Since the kernel points do not change under algebraically closed extensions,~\eqref{eq:preimage-Yc} holds over every algebraically closed extension of $\bar{k}$.
+
+By Lemma~\ref{lem:triv-val}, the single condition $a_{c,n} \in Y_c$ holds on a large set. For each index $n$ in this single large set, uniqueness of formal $p$-division inside both $A$ and $B$ over $C$ implies that every higher formal division $a_{i,n}$ ($i \ge c$) lies in $A(C)$. By~\eqref{eq:preimage-Yc}, every $a_{i,n}$ for $i \ge c$ belongs to $Y_i$, and for $0 \le j < c$, each lower level $a_{j,n} = [p^{c-j}] a_{c,n}$ lies in $Y_j$. Since their generic points factor through the closed varieties $Y_i$ over $\bar{k}$, these integral points factor through $Y_i$ over $\mathcal{O}_C$. By Proposition~\ref{prop:specialize}, we obtain exact membership $\lambda(a_n) \in Z$ on this same large set.
+
+Next, we set $T_p A = \varprojlim_i A[p^i](\bar{k})$ and take $u \in T_p A$. By~\eqref{eq:index-bound} with the same $c$ at every level, translation by $[p^c] u$ preserves $\mathcal{S}$ in both directions, so $\lambda_C([p^c] u)$ stabilizes $Z$ by Proposition~\ref{prop:specialize}. Thus the open subgroup $p^c T_p A$ maps into $\Stab(Z)(C)$. Notice that $p^c T_p A$ is the kernel of the projection $T_p A \to A[p^c](\bar{k})$, since if $u_c = 0$, then $(u_{i+c})_{i \ge 0} \in T_p A$ maps to $u$ under $[p^c]$. We set $S_Z = \Stab(Z)^\circ_{\mathrm{red}}$ and write $m_Z$ for the number of geometric components of $\Stab(Z)$. Thus we have
+\[
+[m_Z p^c] \lambda_C(u) \in S_Z(C) \qquad (u \in T_p A).
+\]
+For any $z, z' \in \mathcal{S}$, we let $b \ge 1$ be the finite order of $z_0 - z'_0$ in $A(\bar{k})$. Then $[b](z - z') \in T_p A$, and hence
+\[
+[b m_Z p^c]\bigl(\lambda_C(z) - \lambda_C(z')\bigr) \in S_Z(C).
+\]
+We fix $z' \in \mathcal{S}$ and note that each difference is torsion modulo $S_Z$. Since $[b m_Z p^c]$ is surjective on geometric points of the semiabelian variety $S_Z$ even when inseparable, we choose $s \in S_Z(C)$ such that $[b m_Z p^c] s = [b m_Z p^c](\lambda_C(z) - \lambda_C(z'))$. Then $\lambda_C(z) - \lambda_C(z') - s$ is an actual torsion point in $Z - \lambda_C(z')$, since $Z - \lambda_C(z')$ is stable under $S_Z$. When we translate by the dense torsion of $S_Z$, we fill the coset $(\lambda_C(z) - \lambda_C(z')) + S_Z$ in the closure. Since the original differences are dense in $Z - \lambda_C(z')$ by Proposition~\ref{prop:specialize}, $Z - \lambda_C(z')$ has dense torsion, so $Z$ is special by Lemma~\ref{lem:special-criteria}; by exact membership above, we obtain $Z = \loc_C(\lambda(a_n))$.
+\end{proof}
+
+\section{Separation on compact modules}\label{sec:compact}
+
+Next, we treat the compact remainder $b_n \to b$. With $\Psi^{-1} \circ \lambda$, we move it to a sequence $d_n \to 0$ in a smooth commutative formal group. In Section~\ref{sec:compact-locus}, we use Theorem~\ref{thm:compact} in two ways. First, from~\eqref{eq:leading-term}, we obtain classical limits in projective space for tuples of regular functions (which we use in Section~\ref{subsec:independence}). Second, from the last claim (that the zero case is the same for $d_n$ and $F d_n$), the locus $W$ of Section~\ref{sec:compact-locus} is invariant under the companion isogeny $\Phi$ in Proposition~\ref{prop:Y-special}.
+
+Let $\mathcal{F}$ be a smooth commutative formal group of dimension $g$ over $k = \mathbb{F}_q$, with ring $k[[X_1, \dots, X_g]]$ and formal power-series group law. Let $U$ be the group of points of $\mathcal{F}$ whose coordinates lie in the maximal ideal of $\mathcal{O}_K$; if needed, we enlarge $k$ finitely so that $K$ has residue field $k$. Here $F$ raises each coordinate to its $q$-th power. Let $M \subset U$ be a compact finitely generated $F$-stable $\mathbb{Z}_p$-module. Just as in Section~\ref{subsec:compact-modules}, each $F^r M$ has finite index in $M$ and shrinks uniformly to $0$, since $F$ is injective on a finitely generated $\mathbb{Z}_p$-module even when torsion is present.
+
+\begin{theorem}\label{thm:compact}
+Let $d_n \in M$ tend to $0$. There exists a finite list, possibly empty, of separated scales $s_{i,n} = q^{h_{i,n}}$ with $h_{i,n} \to +\infty$, depending only on the sequence $d_n$, such that for every power series $f \in \mathcal{O}_C[[X_1, \dots, X_g]]$, either $f(d_n) = 0$ on a large set or
+\begin{equation}\label{eq:leading-term}
+f(d_n) = (1 + o(1))\, c \prod_i u_i^{q^{h_{i,n}}}, \qquad c \in C^\times, \quad u_i \in K^\times,
+\end{equation}
+where $c$ and $u_i$ may depend on $f$. Also, the zero alternative is identical for $d_n$ and $F d_n$, with the coefficients of $f$ unchanged.
+\end{theorem}
+
+From Theorem~\ref{thm:compact}, any finite tuple $(f_1, \dots, f_m)$ in $\mathcal{O}_C[[X_1, \dots, X_g]]$ whose values at $d_n$ are not all $0$ on a large set has a limit in $\mathbb{P}^{m-1}(C)$. Indeed, we pick an index $j$ with $f_j(d_n) \ne 0$ of least valuation on a large set and divide every entry by $f_j(d_n)$:
+\[
+\frac{f_r(d_n)}{f_j(d_n)} = (1 + o(1))\, \frac{c_r}{c_j} \prod_i \left(\frac{u_{r,i}}{u_{j,i}}\right)^{q^{h_{i,n}}}.
+\]
+We take any entry $f_r(d_n) \ne 0$. If $v(u_{r,i}) \ne v(u_{j,i})$ for some $i$, then at the last such $i$ we have $v(u_{r,i}) > v(u_{j,i})$ (otherwise we contradict the least-valuation choice of $j$), so the ratio tends to $0$ in norm. If $v(u_{r,i}) = v(u_{j,i})$ for all $i$, then each $u_{r,i}/u_{j,i}$ is a unit in $\mathcal{O}_K^\times$ with residue in $k = \mathbb{F}_q$. Thus its $q^{h_{i,n}}$-th power tends to that residue, while $c_r/c_j \in C^\times$ is fixed. When we multiply the tuple by a common nonzero scalar, we extend this property to bounded series over $C$.
+
+\subsection{Complete local rings and products}\label{subsec:complete-rings}
+
+For $w \in U$, we let $W$ be its formal locus over $k$, with complete local ring
+\[
+A_w = k[[X_1, \dots, X_g]] / \ker(\ev_w).
+\]
+Here $\ev_w : A_w \to K$ is injective. Since $A_w$ is compact in its $\mathfrak{m}$-adic topology (as an inverse limit of finite rings) and $\ev_w$ is continuous into the Hausdorff field $K$, we deduce that the valuation topology from $K$ coincides with the $\mathfrak{m}$-adic topology on $A_w$. For any real bound $c$, a high enough power $\mathfrak{m}^N$ maps into $\{x \in K : v(x) > c\}$, so the space $\{g \in A_w : v(\ev_w(g)) > c\}$ has finite codimension in $A_w$. Thus only finitely many valuations $v(\ev_w(g))$ occur below $c$. At each finite valuation $v_0$, we take the residue of the ratio with a fixed element of valuation $v_0$. Hence we deduce that the graded piece has dimension $1$ over $k$.
+
+We choose $b_0 = 1, b_1, b_2, \dots \in A_w$ whose valuations $v(\ev_w(b_j))$ are strictly increasing and exhaust all finite valuations on $A_w$; hence if the list is infinite then $b_j \to 0$ adically. When we cancel the first term step by step, we write every $g \in A_w$ uniquely as a convergent sum
+\[
+g = \sum_{j \ge 0} \alpha_j b_j, \qquad \alpha_j \in k.
+\]
+By compactness, we verify that this map and its inverse are continuous and $k$-linear for the product topology on $k^{\mathbb{N}}$. We call $(b_j)$ a \emph{topological basis} of $A_w$.
+
+For a finite product $\prod_{i=1}^r W_i$ of closed formal loci, we work with the completed tensor product over $k$,
+\[
+A_{w_1} \widehat{\otimes}_k \dots \widehat{\otimes}_k A_{w_r} \;\cong\; \varprojlim_N \bigl((A_{w_1}/\mathfrak{m}_1^N) \otimes_k \dots \otimes_k (A_{w_r}/\mathfrak{m}_r^N)\bigr).
+\]
+This ring is the power-series ring in disjoint variables modulo the sum of the defining ideals. Since separate and joint quotients by powers of the maximal ideals are cofinal, we deduce that products of the bases $(b_{i,m})$ form a topological basis over $k$. Suppose that $\iota$ is a continuous $k$-linear map between two such compact $k$-vector spaces that is injective. Then we construct a continuous $k$-linear left inverse, since the image of $\iota$ is closed, its inverse on the image is continuous, and each coordinate map factors through a finite-dimensional quotient where we extend it linearly. Thus we conclude that completed tensoring preserves continuous injective maps. For any quotient map, we also build a continuous linear section, since the image of $\mathfrak{m}^N$ is the $N$-th power of the maximal ideal in the quotient and we may lift basis elements so that they tend to $0$ adically.
+
+Hence we extend every continuous $k$-linear change of basis and every continuous $k$-linear substitution to $\mathcal{O}_C$-coefficients. In product coordinates, a continuous $k$-linear map is a matrix $(a_{\mu,\nu})$ with finitely many nonzero entries in each row $\mu$,
+\[
+(c_\nu) \longmapsto \Bigl(\sum_\nu a_{\mu,\nu} c_\nu\Bigr)_\mu.
+\]
+We apply this same formula to any bounded tuple $(c_\nu)$ in $\mathcal{O}_C$. It preserves compositions and one-sided inverses. Here extending scalars to $\mathcal{O}_C$ means that we take the inverse limit of the $\mathcal{O}_C$-extensions of the finite quotients; thus we obtain bounded formal series in free variables whose coefficients need not tend to $0$. Modulo each power of the maximal ideal, products and plugging into series with zero constant term agree with the usual formal rules. Since the adic tails tend to $0$, we conclude that evaluation at any tuple of depth $> 0$ commutes with these maps.
+
+\subsection{Finite lists of positive scales}\label{subsec:pos-scales}
+
+Let $w_1, \dots, w_r \in U$ be fixed nonzero points with formal loci $W_1, \dots, W_r$, and let $s_{i,n} = q^{h_{i,n}}$ be separated scales with $h_{i,n} \to +\infty$. With the bases $(b_{i,m})$ of Section~\ref{subsec:complete-rings}, we write any nonzero series on $\prod_{i=1}^r W_i$ over $\mathcal{O}_C$ uniquely as
+\begin{equation}\label{eq:top-expansion}
+\sum_{J} c_J \prod_{i=1}^r b_{i, J_i}, \qquad c_J \in \mathcal{O}_C.
+\end{equation}
+We evaluate~\eqref{eq:top-expansion} at $(F^{h_{i,n}} w_i)_{i=1}^r$, where $h_{i,n} \ge 0$ on a large set. In lexicographic order starting from the \emph{last} index $r$, we pick the first $J^*$ with $c_{J^*} \ne 0$. Since each $b_{i,m}$ has coefficients in $k$, at $J^*$ we obtain $c_{J^*} \prod_i b_{i, J^*_i}(w_i)^{q^{h_{i,n}}}$, which matches~\eqref{eq:leading-term} with no error.
+
+For any other $J$ with $c_J \ne 0$, we let $i$ be the last index where $J_i \ne J^*_i$. Then $J_i > J^*_i$, so we have a fixed gap $\delta_i > 0$ (from the next basis valuation after $b_{i, J^*_i}$) such that
+\[
+v\!\Bigl(c_J \prod_{m=1}^r b_{m, J_m}(w_m)^{s_{m,n}}\Bigr) - v\!\Bigl(c_{J^*} \prod_{m=1}^r b_{m, J^*_m}(w_m)^{s_{m,n}}\Bigr) \ge \delta_i s_{i,n} - \sum_{m < i} \alpha_m s_{m,n} - v(c_{J^*}),
+\]
+where $\alpha_m = v(b_{m, J^*_m}(w_m))$. Thus we have a uniform bound over all $J \ne J^*$. Since $i$ takes only finitely many values, the excess valuation (the right-hand side of the display) tends uniformly to $+\infty$. At any tuple of depth $> 0$, the terms of~\eqref{eq:top-expansion} tend uniformly to $0$ by Section~\ref{subsec:complete-rings}, so the sum converges and we may reorder it freely. Hence we obtain~\eqref{eq:leading-term} for~\eqref{eq:top-expansion}, with valuation $O(1 + s_{r,n})$.
+
+If a series restricts to $0$ on $\prod_i W_i$, then its value is $0$. Indeed, since $\mathcal{O}_C$ is flat over $k$, modulo every $\mathfrak{m}^N \mathcal{O}_C[[X]]$ we write the series as a finite $\mathcal{O}_C$-linear sum of elements in the $k$-kernel, so at any tuple of depth $\ge \varepsilon > 0$ we have
+\[
+v\bigl(f(F^{h_{1,n}} w_1, \dots, F^{h_{r,n}} w_r)\bigr) \ge N \varepsilon \qquad (N \ge 1).
+\]
+When we add $1$ to every $h_{i,n}$, both cases are unchanged. Hence every finite product $\prod_i W_i$ is integral, since we may choose separated exponents $h_{i,n} \to +\infty$ (for instance $h_{i,n} = i n$ along a nonprincipal ultrafilter on $\mathbb{Z}_{>0}$) and embed its complete local ring over $k$ into the field ultraproduct.
+
+Below, by a \emph{formal image} we mean the closed locus cut out by the kernel on complete local rings. Its ring injects continuously into the source ring. Hence we conclude that the formal image of any finite signed sum of the $W_i$ is integral, and by Section~\ref{subsec:complete-rings} and the product claim above, finite products of such images are also integral. Even when the map is inseparable, any nonzero series on a formal image is still nonzero after pullback, and this holds over $\mathcal{O}_C$ as well.
+
+\subsection{Generating formal subgroups}\label{subsec:formal-subgroups}
+
+For a family of formal loci $W_i$ as in Section~\ref{subsec:complete-rings}, we take the formal images of all finite sums and differences, with repeats allowed. Since $0 \in W_i$ for all $i$, these images grow when we add more factors, so they form a directed family of integral closed loci of dimension at most $\dim \mathcal{F}$. From a strict chain of prime ideals in the noetherian local ring, we deduce that every strict inclusion of irreducible reduced closed formal loci raises the dimension. We pick a formal image $\mathcal{H}$ of largest dimension; since the family is directed, $\mathcal{H}$ contains every other finite-sum image. Since pullback along the defining sum (or its product with itself) is injective on complete local rings, we check addition and inversion after pullback and conclude that $\mathcal{H}$ is closed under addition and inversion as a formal subscheme. Thus $\mathcal{H}$ is the smallest closed formal subgroup containing all the $W_i$.
+
+\begin{lemma}\label{lem:smooth}
+The formal subgroup $\mathcal{H}$ is smooth over $k$, and it has a smooth commutative formal quotient over $k$ admitting a section as a formal scheme.
+\end{lemma}
+
+\begin{proof}
+By construction, $\mathcal{H}$ is a reduced formal subgroup. We pick defining equations of $\mathcal{H}$ with linearly independent linear parts and use those equations as part of our formal parameters via the formal inverse function theorem. Then the complete local ring of $\mathcal{H}$ is
+\[
+k[[Z_1, \dots, Z_d]] / I,
+\]
+where $I$ is radical and has no nonzero linear terms. We apply the tangent functionals sending the classes of $Z_1, \dots, Z_d$ to the standard basis in the second variable of the group law, so we obtain invariant continuous derivations on $k[[Z_1, \dots, Z_d]] / I$. Since setting the second variable to $0$ gives the identity, the Leibniz rule holds, and since each derivation lowers adic order by at most $1$, it is continuous.
+
+At $0$, the matrix of values of these invariant derivations on $Z_1, \dots, Z_d$ is the identity. We lift its entries to $k[[Z_1, \dots, Z_d]]$ and form the lifted derivations from this matrix and $\partial_1, \dots, \partial_d$. Since two continuous derivations $k[[Z_1, \dots, Z_d]] \to k[[Z_1, \dots, Z_d]] / I$ that agree on $Z_1, \dots, Z_d$ are equal, we deduce that the lifted derivations preserve $I$. Since the lifted matrix is invertible, every $\partial_i$ preserves $I$.
+
+Suppose $I \ne 0$, and we pick $f \in I \setminus \{0\}$ of least adic order $b > 0$. Since $b$ is minimal, every $\partial_i$ annihilates the degree-$b$ initial form of $f$; hence every monomial in that initial form has all exponents divisible by $p$. On $f$, we apply the operator
+\[
+\prod_{i=1}^d \bigl(1 - (Z_i \partial_i)^{p-1}\bigr).
+\]
+It preserves $I$, fixes the initial form, and removes every monomial with an exponent prime to $p$. Since $k$ is perfect, the resulting nonzero series in $I$ is a $p$-th power. Since $I$ is radical, its $p$-th root lies in $I$ and has order $b/p < b$, a contradiction. Thus $I = 0$, so $\mathcal{H}$ is smooth.
+
+Next, we choose a formal coordinate slice $\mathcal{D}$ through $0$ complementary to the tangent space of $\mathcal{H}$ in $\mathcal{F}$. Since its linear part is invertible, addition is a formal-scheme isomorphism
+\[
+\mathcal{H} \times \mathcal{D} \xrightarrow{\;\sim\;} \mathcal{F}.
+\]
+In these coordinates, translation by $\mathcal{H}$ acts on the first factor alone. When we project the sum of two slice representatives onto $\mathcal{D}$, we obtain a commutative group law on $\mathcal{D}$ that does not depend on the representatives modulo $\mathcal{H}$. The projection is a homomorphism with kernel $\mathcal{H}$, and the slice gives the asserted section. Since all steps are over $k$, they commute with $F$.
+\end{proof}
+
+\subsection{Blocks in a formal quotient}\label{subsec:formal-blocks}
+
+Just as in Section~\ref{subsec:extraction}, we work inside the formal category. By induction on $\dim \mathcal{F}$, we write $d_n \in M$ via a finite list of blocks that are ordered by separated scales tending to $+\infty$. Each block lies in a smooth commutative formal group over $k$, and it has one of two forms:
+\begin{enumerate}
+\item a single point $F^{h_{i,n}} w_i$ with domain $W_i$;
+\item a consecutive sum of such terms whose formal image is a smooth subgroup $\mathcal{H}$, plus an error $\delta_n \in \mathcal{H}$ with $\ell(\delta_n) / s_{\mathrm{last},n} \to +\infty$, with domain $\mathcal{H}$.
+\end{enumerate}
+We obtain $d_n$ from the product of the block domains by a fixed formal morphism over $k$ that sends $0$ to $0$. Whenever a block is present, we have that the ratio of its first scale to $\ell(d_n)$ lies between two fixed positive constants. For $d_n = 0$, we use no blocks.
+
+For a nonzero sequence $d_n$, we write $d_n = F^{h_{1,n}} v_{1,n}$ with $v_{1,n} \in M \setminus FM$ as in Section~\ref{subsec:scales}. Since $d_n \to 0$, we have $h_{1,n} \to +\infty$, and by the depth bounds on $M \setminus FM$, we check that $q^{h_{1,n}} / \ell(d_n)$ lies between two positive constants. We let $w_1 \in M \setminus FM$ be the limit of $v_{1,n}$ and subtract $F^{h_{1,n}} w_1$. For every fixed $A > 0$, we know that the remainder lies in $F^{h_{1,n} + A} M$ on a large set. We repeat this step on any nonzero remainder; if this process stops, we obtain singleton blocks with addition as the formal map.
+
+Suppose that extraction does not stop. As $j$ grows, the closed formal subgroups generated by $\{W_i : i \ge j\}$ stabilize by noetherianity at a positive-dimensional formal subgroup $\mathcal{H}$ (each nonzero $w_i$ has a locus $W_i$ of positive dimension). We fix $j$ in the stable range. The formal images of the sums from $j$ through $r$ stabilize by dimension at an integral formal locus $W_* \subseteq \mathcal{H}$, and we claim that
+\begin{equation}\label{eq:Wstar-H}
+W_* = \mathcal{H}.
+\end{equation}
+By the formal-image property on products, we verify that each later $W_i$ satisfies $W_* + W_i \subseteq W_*$. Subtraction also preserves $W_*$, since the formal automorphism $(x, y) \mapsto (x + y, y)$ maps $W_* \times W_i$ into itself and hence onto itself because $W_* \times W_i$ is integral of the same dimension. Thus we conclude that every finite signed sum of $\{W_i : i \ge j\}$ preserves $W_*$. Since $0 \in W_*$ and those loci generate $\mathcal{H}$, we obtain~\eqref{eq:Wstar-H}.
+
+We pick a finite $r$ that attains~\eqref{eq:Wstar-H} and let $z_n$ be the remainder after index $r$; thus $\ell(z_n) / s_{r,n} \to +\infty$. By Lemma~\ref{lem:smooth}, we write
+\[
+z_n = \delta_n + \sigma(e_n),
+\]
+where $e_n$ is the image of $z_n$ in $\mathcal{F}/\mathcal{H}$, $\sigma$ is the pointed slice section, and $\delta_n \in \mathcal{H}$. Since the maps are integral, we verify that both $\delta_n$ and $e_n$ have depth at least $\ell(z_n)$. We absorb $\delta_n$ into the block from $j$ through $r$ and apply induction to $e_n$ in the lower-dimensional quotient $\mathcal{F}/\mathcal{H}$, where the image of $M$ is compact, finitely generated, and $F$-stable. By comparability, the first scale of $e_n$ is separated from $s_{r,n}$. We retain the terms before $j$ as singleton blocks and compose with $\sigma$ and addition. Thus we complete the construction with finitely many extracted terms.
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:compact}}{Theorem 7.1}}\label{subsec:proof-thm71}
+
+We pull $f \in \mathcal{O}_C[[X_1, \dots, X_g]]$ back along the formal morphism to the product of the block domains of Section~\ref{subsec:formal-blocks}. If the restriction is $0$, then we have $f(d_n) = 0$ on a large set. Since the formal map commutes with $F$, when we replace $d_n$ by $F d_n$, we add $1$ to every exponent and multiply each error depth by $q$ while each error remains in its subgroup; hence the zero case is the same for $d_n$ and $F d_n$.
+
+Now suppose that the restriction is nonzero. We prove~\eqref{eq:leading-term} by induction on the number of blocks, where the empty product is a constant. First we omit the error $\delta_n$ of the \emph{last} block and pull that block back to its product of single loci $W_i$. For a block of the second kind, the sum map onto $\mathcal{H}$ has full formal image by~\eqref{eq:Wstar-H}, so by Section~\ref{subsec:complete-rings} we verify that the series is still nonzero when the earlier block variables are present. We expand in the last block's variables alone as in~\eqref{eq:top-expansion}, with coefficients that are bounded series on the earlier block domains. In this block (last index first), we pick the first $J^*$ whose coefficient series $C_{J^*}$ on the earlier blocks is nonzero.
+
+By induction, when we evaluate $C_{J^*}$ with all earlier errors included, we obtain a value $c_{J^*,n}$ of form~\eqref{eq:leading-term} such that
+\[
+v(c_{J^*,n}) = O(1 + s_{\mathrm{prev},n}),
+\]
+where $s_{\mathrm{prev},n}$ is the earlier block's last scale (or $0$ if absent). Every other evaluated coefficient is $0$ or has valuation $\ge 0$. Since even the first scale of the current block dominates $1 + s_{\mathrm{prev},n}$, by the gap estimate of Section~\ref{subsec:pos-scales} we obtain~\eqref{eq:leading-term} without the last error, and its valuation is bounded by a fixed multiple of $1 + s_{\mathrm{last},n}$.
+
+Finally, we restore the omitted error $\delta_n$ of the last block. On the block domain before pullback, the series has bounded integral coefficients, so when we add $\delta_n$ we change the value by an element of valuation at least $\ell(\delta_n)$, where
+\[
+\frac{\ell(\delta_n)}{s_{\mathrm{last},n}} \longrightarrow +\infty.
+\]
+Hence the leading term is unchanged (for a singleton block, no error occurs). This completes the induction. When we shift all exponents by $1$, we confirm the nonzero case for $F d_n$ as well. \qed
+
+\section{The compact locus and proof of Theorem B}\label{sec:compact-locus}
+
+In~\eqref{eq:decomp}, we set $b = \lim b_n$ in the compact module. When we enlarge the constant field, we use the matching power of Frobenius $F$ in Section~\ref{sec:compact} and below. We write $Y = \loc_C(\lambda(b_n)) \subseteq E_C$ for the algebraic locus over $C$ of $\lambda(b_n)$.
+
+\begin{proposition}\label{prop:Y-special}
+The variety $Y \subseteq E_C$ is special. For any finite list of regular functions over $C$ near $\lambda(b)$ whose values at $\lambda(b_n)$ are not all zero on a large set, the resulting projective coordinates converge to a limit in projective space over $C$.
+\end{proposition}
+
+\begin{proof}
+We change comparison only on the compact term. We set
+\[
+d_n = \Psi^{-1}\bigl(\lambda(b_n - b)\bigr) \in U_B(K).
+\]
+Since $b_n \to b$ in a compact finitely generated $\mathbb{Z}_p$-module and both $\lambda$ and $\Psi^{-1}$ are continuous and $\mathbb{Z}_p$-linear, $d_n$ tends to $0$ inside a compact finitely generated $\mathbb{Z}_p$-module. With the Frobenius polynomial $P$ of Section~\ref{subsec:compact-modules}, we enlarge this module to a compact finitely generated $F$-stable $\mathbb{Z}_p$-module.
+
+On a model affine neighborhood of the identity in $\mathcal{E}$, we scale any regular equation on $E_C$ by a nonzero element of $C$ so that it becomes an integral series in formal parameters at the identity; when we compose with $\Psi$, we retain bounded coefficients. Any function regular near the identity of $E_C$ is a quotient on that affine chart by a denominator nonzero at the identity. For a finite list of functions, we pick one common denominator, which is nonzero on a large set since $d_n \to 0$. We translate functions near $\lambda(b)$ back to the identity and apply Theorem~\ref{thm:compact}; thus we obtain the projective-limit assertion.
+
+To prove that $Y$ is special, we take the monic polynomial $P(T) = T^l + \sum_{i=0}^{l-1} c_i T^i \in \mathbb{Z}[T]$ of Section~\ref{subsec:compact-modules} for the present $F$. On $E^l$, we form the companion endomorphism
+\[
+\Phi(z_0, \dots, z_{l-1}) = \biggl(z_1, \dots, z_{l-1}, -\sum_{i=0}^{l-1} [c_i] z_i\biggr).
+\]
+Its integral matrix has nonzero determinant $(-1)^l c_0$, so $\Phi$ is an isogeny with $P(\Phi) = 0$. We let $W \subseteq E_C^l$ be the irreducible algebraic locus over $C$ of the tuple
+\[
+\bigl(\Psi(d_n), \Psi(F d_n), \dots, \Psi(F^{l-1} d_n)\bigr).
+\]
+Since $\Psi$ is additive and $P(F) = 0$, when we apply $\Phi$ we replace $d_n$ by $F d_n$ in every coordinate. After we scale by a nonzero constant and substitute $\Psi$, every regular equation on the product of model affine charts becomes a bounded series in the coordinates of $d_n$. By Theorem~\ref{thm:compact}, the vanishing test is the same for $d_n$ and $F d_n$. Since both tuples reduce to the identity, we can check equations on the affine chart, so $\Phi(W) = W$ by finiteness. By Lemma~\ref{lem:companion-isogeny}, $W$ is special. We project to the first coordinate, take the Zariski closure, and translate by $\lambda(b)$ to recover $Y$; hence $Y$ is special by Lemma~\ref{lem:special-criteria}.
+\end{proof}
+
+\subsection{Independence and conclusion}\label{subsec:independence}
+
+We now prove Theorem~B, and hence Theorem~A. Let $X \subseteq E_C$ be an irreducible closed subvariety meeting $\Gamma \subseteq U_{\mathcal{E}}(K)$ densely. By density and irreducibility, we choose an ultrafilter on $X(C) \cap \Gamma$ containing the complements of all proper closed subsets of $X$ and write $P_n$ for the indexed sequence, so $\loc_C(P_n) = X$.
+
+We choose a finite subset of $\Gamma$ spanning $\Gamma \otimes_{\mathbb{Z}} \mathbb{Q}$; by~\eqref{eq:lambda-iso} and~\eqref{eq:VM}, $x_n = \lambda^{-1}(P_n)$ lies in a single $V_M$. By Proposition~\ref{prop:boundary}, we write
+\[
+P_n = u_n + v_n, \qquad u_n = \lambda(a_n), \quad v_n = \lambda(b_n).
+\]
+By Proposition~\ref{prop:Z-special}, $Z$ is special, $u_n \in Z$ on a large set, and the metric limit $\lambda_D((y_i)_{i \ge 0})$ of $u_n$ is generic on $Z$ over $C$. By Proposition~\ref{prop:Y-special}, $Y = \loc_C(v_n)$ is special, and since $v_n \to \lambda(b)$ in the valuation topology, we have $\lambda(b) \in Y$.
+
+We claim that $\loc_C(u_n, v_n) = Z \times Y$. We take model affine opens $U_1, U_2$ around the reduced identity in $\mathcal{E}$ for the two coordinates. Both opens contain the metric limits: $\lambda(b)$ reduces to $0$, while for $u_n$ the reduction of the metric limit is generic on $Y_0$, and $0 \in Y_0$ by Lemma~\ref{lem:triv-val}. Suppose $\loc_C(u_n, v_n)$ were a proper subvariety of $Z \times Y$. Then some regular function on $U_1 \times U_2$, not vanishing identically on $(Z \cap U_1) \times (Y \cap U_2)$, would vanish at $(u_n, v_n)$ on a large set. We expand via tensor products and obtain
+\[
+\sum_{i=1}^s f_i(v_n) g_i(u_n) = 0,
+\]
+where $g_1, \dots, g_s$ are linearly independent over $C$ on $Z \cap U_1$ and at least one $f_i$ is nonzero on $Y \cap U_2$. Here exact membership $u_n \in Z$ on a large set lets us reduce the right-hand factors to a $C$-linearly independent list on $Z$.
+
+By definition of $Y$, at least one $f_i(v_n)$ is nonzero on a large set. We choose $i_0$ such that $f_{i_0}(v_n)$ is nonzero of least valuation on a large set and divide by $f_{i_0}(v_n)$. By Proposition~\ref{prop:Y-special}, each ratio $f_i(v_n) / f_{i_0}(v_n)$ converges to a scalar $\alpha_i \in C$ with $\alpha_{i_0} = 1$. Since a fixed scalar multiple of each $g_i$ extends integrally across $U_1$, the values $g_i(u_n)$ are bounded, with metric limits $g_i(\lambda_D((y_i)_{i \ge 0}))$. We pass to the metric limit and obtain
+\[
+\sum_{i=1}^s \alpha_i \, g_i\!\bigl(\lambda_D((y_i)_{i \ge 0})\bigr) = 0.
+\]
+Since $\alpha_{i_0} = 1$ and $\lambda_D((y_i)_{i \ge 0})$ is generic on $Z$ over $C$, we obtain a nontrivial $C$-linear relation among $g_1, \dots, g_s$ on $Z$, a contradiction. Hence $\loc_C(u_n, v_n) = Z \times Y$.
+
+We apply addition and take Zariski closures to obtain
+\[
+X = \overline{Z + Y}.
+\]
+Both $Z$ and $Y$ are special by Propositions~\ref{prop:Z-special} and~\ref{prop:Y-special}. By Lemma~\ref{lem:special-criteria}, $X$ is special, so Theorem~B and hence Theorem~A hold. \qed
+
+\section{Discussion}\label{sec:discussion}
+
+With Theorem~A, we prove the finite-rank conjecture of Ghioca and Moosa~\cite[Conjecture~1.2]{GM06} in characteristic $p > 0$. By using both the tower map $\lambda$ and the formal-group isomorphism $\Psi$, we split negative scales from positive scales; by the uniform index bound (Lemma~\ref{lem:index}) and Theorem~\ref{thm:compact}, we prove that both loci are special and that $(u_n, v_n)$ is jointly dense in $Z \times Y$.
+
+\begin{question}[Effective bounds for full finite-rank intersections]
+Let $X \subseteq G$ be an arbitrary closed subvariety. By Theorem~A, every irreducible component of the Zariski closure of $X(L) \cap \Gamma$ is special. Can one bound the number of these components effectively in terms of the degree and dimension of $X$, the rational rank of $\Gamma$, and the geometry of $G$?
+\end{question}
+
+In our proof, we use an ultrafilter to pick separated scales and apply noetherianity in Sections~\ref{sec:boundary} and~\ref{sec:compact}, so we do not bound the exponent $c$ in Lemma~\ref{lem:index} or the number of special components effectively. If we could make $c$ and the number of scales explicit, then we would obtain effective bounds in positive characteristic even with unbounded $p$-power division.
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem[AV92]{AV92}
+D.~Abramovich and J.~F.~Voloch, \emph{Toward a proof of the Mordell--Lang conjecture in characteristic $p$}, Int.\ Math.\ Res.\ Not.\ (1992), no.~5, 103--115.
+
+\bibitem[Fal91]{Fal91}
+G.~Faltings, \emph{Diophantine approximation on abelian varieties}, Ann.\ of Math.\ (2) \textbf{133} (1991), no.~3, 549--576.
+
+\bibitem[Fal94]{Fal94}
+G.~Faltings, \emph{The general case of S.~Lang's conjecture}, in \emph{Barsotti Symposium in Algebraic Geometry (Abano Terme, 1991)}, Perspect.\ Math., vol.~15, Academic Press, San Diego, CA, 1994, pp.~175--182.
+
+\bibitem[FP19]{FP19}
+A.~Fehm and S.~Petersen, \emph{Ranks of abelian varieties and the full Mordell--Lang conjecture in dimension one}, arXiv:1912.10710 (2019).
+
+\bibitem[GM06]{GM06}
+D.~Ghioca and R.~Moosa, \emph{Division points on subvarieties of isotrivial semiabelian varieties}, Int.\ Math.\ Res.\ Not.\ (2006), Art.\ ID~65437, 23~pp. (Statement numbers follow the author text dated September~7, 2006.)
+
+\bibitem[Hru96]{Hru96}
+E.~Hrushovski, \emph{The Mordell--Lang conjecture for function fields}, J.\ Amer.\ Math.\ Soc.\ \textbf{9} (1996), no.~3, 667--690.
+
+\bibitem[Lan60]{Lan60}
+S.~Lang, \emph{Integral points on curves}, Inst.\ Hautes \'Etudes Sci.\ Publ.\ Math.\ \textbf{6} (1960), 27--43.
+
+\bibitem[McQ95]{McQ95}
+M.~McQuillan, \emph{Division points on semi-abelian varieties}, Invent.\ Math.\ \textbf{120} (1995), no.~1, 143--159.
+
+\bibitem[MS04]{MS04}
+R.~Moosa and T.~Scanlon, \emph{$F$-structures and integral points on semiabelian varieties over finite fields}, Amer.\ J.\ Math.\ \textbf{126} (2004), no.~3, 473--522.
+
+\bibitem[PR04]{PR04}
+R.~Pink and D.~R\"ossler, \emph{On $\psi$-invariant subvarieties of semiabelian varieties and the Manin--Mumford conjecture}, J.\ Algebraic Geom.\ \textbf{13} (2004), no.~4, 771--798. (Statement numbers follow the author text dated January~23, 2008.)
+
+\bibitem[R\"os15]{Ros15}
+D.~R\"ossler, \emph{On the group of purely inseparable points of an abelian variety defined over a function field of positive characteristic}, Comment.\ Math.\ Helv.\ \textbf{90} (2015), no.~1, 23--32.
+
+\bibitem[R\"os20]{Ros20}
+D.~R\"ossler, \emph{On the group of purely inseparable points of an abelian variety defined over a function field of positive characteristic~II}, Algebra Number Theory \textbf{14} (2020), no.~5, 1123--1173.
+
+\bibitem[Voj96]{Voj96}
+P.~Vojta, \emph{Integral points on subvarieties of semiabelian varieties, I}, Invent.\ Math.\ \textbf{126} (1996), no.~1, 133--181.
+
+\bibitem[Zie15]{Zie15}
+P.~Ziegler, \emph{Mordell--Lang in positive characteristic}, Rend.\ Semin.\ Mat.\ Univ.\ Padova \textbf{134} (2015), 93--131, doi:10.4171/RSMUP/134-3.
+
+\end{thebibliography}
+
+\end{document}

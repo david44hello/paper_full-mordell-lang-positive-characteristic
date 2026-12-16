@@ -1,0 +1,12 @@
+Dual-Scope License Notice
+
+1. Manuscript (`paper/`):
+   Copyright (C) Dave Goel 2026–now. All rights reserved.
+   The PDF, LaTeX source, and figures in `paper/` may be read and cited for
+   scholarly purposes, but are not licensed under Apache-2.0.
+
+2. Lean 4 Formalization and Comparator (`lean/`, `comparator/`):
+   Copyright (C) Dave Goel 2026–now.
+   Licensed under the Apache License, Version 2.0 (the "License"); you may not
+   use these files except in compliance with the License. The full text of the
+   Apache License 2.0 is provided in `LICENSE-APACHE`.
