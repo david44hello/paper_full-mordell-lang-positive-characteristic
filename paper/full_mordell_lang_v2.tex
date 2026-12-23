@@ -31,19 +31,28 @@
 \DeclareMathOperator{\chr}{char}
 
 \title[Full Mordell--Lang in Positive Characteristic]{The Full Mordell--Lang Conjecture \\ Proved in Positive Characteristic}
-\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{First version: December 15, 2026. This version: December 15, 2026.}}
+\author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{\href{https://doi.org/10.5281/zenodo.25274891}{December 15, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/SGRBI.JAYGB}{mathpreprints.org/SGRBI.JAYGB}}}
 \subjclass[2020]{Primary 11G10, 14G17; Secondary 14K12, 14K15, 14L05, 14G05}
 \keywords{Mordell--Lang conjecture, semiabelian varieties, positive characteristic, formal groups, division points}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-We prove the full Mordell--Lang conjecture for every semiabelian variety over an algebraically closed field of positive characteristic $p$. Suppose a subgroup of finite rational rank meets an irreducible closed subvariety densely. Then a translate of that subvariety is the full inverse image of a subvariety over the algebraic closure of the prime field under a surjective homomorphism from a semiabelian subvariety onto a constant semiabelian variety. In this way, we remove the prime-to-$p$ division condition from Hrushovski's theorem, with no condition on the Newton polygon, the constant part, or the dimension. Over a completed perfection, we compare the kernel of reduction with the special fiber in two ways: we use compatible division towers for points that leave compact sets, and we use a formal-group isomorphism for the compact part; we then separate the two loci by valuations of formal series. Twenty-two algebraic steps in the proof are verified in Lean~4.\footnotemark
+We prove the full Mordell--Lang conjecture for every semiabelian variety over an algebraically closed field of positive characteristic $p$. Suppose a subgroup of finite rational rank meets an irreducible closed subvariety densely. Then a translate of that subvariety is the full inverse image of a subvariety over the algebraic closure of the prime field under a surjective homomorphism from a semiabelian subvariety onto a constant semiabelian variety. In this way, we remove the prime-to-$p$ division condition from Hrushovski's theorem, with no condition on the Newton polygon, the constant part, or the dimension. Over a completed perfection, we compare the kernel of reduction with the special fiber in two ways: we use compatible division towers for points that leave compact sets, and we use a formal-group isomorphism for the compact part; we then separate the two loci by valuations of formal series.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\setcounter{footnote}{1}
-\footnotetext[1]{Theorems A and B are not formalized: the geometry of semiabelian varieties and their formal groups is left to the paper. We verify 22 algebraic steps of their proof in Lean~4, among them the counting and exponent steps of Lemma~6.3, the group calculations in Proposition~6.4, the ideal argument for smoothness in Lemma~7.2 after coordinate elimination, and the independence argument of \S8.1, each with its geometric inputs as explicit hypotheses. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13/lean}}
+{\renewcommand{\footnotesize}{\fontsize{7.2}{8.4}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 07:12 UTC} --- v1.13: \href{https://doi.org/10.5281/zenodo.25274891}{doi:10.5281/zenodo.25274891} (latest \href{https://doi.org/10.5281/zenodo.25274890}{25274890}) $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13}{GitHub v1.13} $\cdot$ \href{https://hexagonmath.org/2612.02789}{Hexagon 2612.02789}
+\item \textbf{2026-12-23, 05:25 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25552944}{doi:10.5281/zenodo.25552944} $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 9 of 22 checked statements are proved unconditionally (the annihilator, Frobenius-polynomial, adapted-basis, Tate-kernel, graded-piece, Frobenius-limit, derivative-ideal, projector, and companion-matrix steps of~Lemma~2.2, Section~3.2, Section~5.1, Proposition~6.4, Section~7.1, Theorem~7.1, Lemma~7.2, and~Section~8), and 13 (the counting, division-hull, scale-decomposition, index and exponent, stabilizer and surjectivity, directed-prime, formal-group smoothness, companion-shift, and metric-limit and tensor-independence implications of~Lemma~2.1, Section~3.2, Section~5.1, Lemma~6.3, Proposition~6.4, Section~7.3, Lemma~7.2, Section~8, and~Section~8.1) are proved from explicit counting, bijectivity, shrinking, scale-separation, index, stabilizer, surjectivity, directed-prime, formal-group-law, Frobenius-annihilation, and bounded and generic limit hypotheses established on paper in the geometric setting, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~A and~B, Propositions~5.1, 6.2, 6.4, and~8.1, Lemmas~2.1, 6.1, 6.3, and~7.2, Theorem~7.1, and all geometric semiabelian-variety and formal-group steps are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -683,7 +692,7 @@ In our proof, we use an ultrafilter to pick separated scales and apply noetheria
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 
