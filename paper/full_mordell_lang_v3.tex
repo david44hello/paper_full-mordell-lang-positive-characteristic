@@ -7,7 +7,7 @@
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false,hyperfootnotes=false]{hyperref}
 
 \hypersetup{
-  pdftitle={The Full Mordell--Lang Conjecture Proved in Positive Characteristic},
+  pdftitle={The Full Mordell--Lang Conjecture Proven in Positive Characteristic},
   pdfauthor={Dave Goel}
 }
 
@@ -30,7 +30,7 @@
 \DeclareMathOperator{\ev}{ev}
 \DeclareMathOperator{\chr}{char}
 
-\title[Full Mordell--Lang in Positive Characteristic]{The Full Mordell--Lang Conjecture \\ Proved in Positive Characteristic}
+\title[Full Mordell--Lang in Positive Characteristic]{The Full Mordell--Lang Conjecture \\ Proven in Positive Characteristic}
 \author[Dave Goel]{Dave Goel\\[6pt]\normalfont\footnotesize\NoCaseChange{\href{https://doi.org/10.5281/zenodo.25274891}{December 15, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/SGRBI.JAYGB}{mathpreprints.org/SGRBI.JAYGB}}}
 \subjclass[2020]{Primary 11G10, 14G17; Secondary 14K12, 14K15, 14L05, 14G05}
 \keywords{Mordell--Lang conjecture, semiabelian varieties, positive characteristic, formal groups, division points}
@@ -44,13 +44,15 @@ We prove the full Mordell--Lang conjecture for every semiabelian variety over an
 \end{abstract}
 
 \maketitle
+\thispagestyle{empty}
 {\renewcommand{\footnotesize}{\fontsize{7.2}{8.4}\selectfont}
 \footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/main/timestamps}{timestamp proofs} on GitHub):
 \leftmargini=2\labelsep\begin{itemize}\raggedright
 \item \textbf{2026-12-16, 07:12 UTC} --- v1.13: \href{https://doi.org/10.5281/zenodo.25274891}{doi:10.5281/zenodo.25274891} (latest \href{https://doi.org/10.5281/zenodo.25274890}{25274890}) $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13}{GitHub v1.13} $\cdot$ \href{https://hexagonmath.org/2612.02789}{Hexagon 2612.02789}
-\item \textbf{2026-12-23, 05:25 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25552944}{doi:10.5281/zenodo.25552944} $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 05:27 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25552944}{doi:10.5281/zenodo.25552944} $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v2}{GitHub v2}
+\item \textbf{2026-12-29, 20:26 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25767970}{doi:10.5281/zenodo.25767970} $\cdot$ \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v3}{GitHub v3}
 \end{itemize}}
-\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/v1.13/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 9 of 22 checked statements are proved unconditionally (the annihilator, Frobenius-polynomial, adapted-basis, Tate-kernel, graded-piece, Frobenius-limit, derivative-ideal, projector, and companion-matrix steps of~Lemma~2.2, Section~3.2, Section~5.1, Proposition~6.4, Section~7.1, Theorem~7.1, Lemma~7.2, and~Section~8), and 13 (the counting, division-hull, scale-decomposition, index and exponent, stabilizer and surjectivity, directed-prime, formal-group smoothness, companion-shift, and metric-limit and tensor-independence implications of~Lemma~2.1, Section~3.2, Section~5.1, Lemma~6.3, Proposition~6.4, Section~7.3, Lemma~7.2, Section~8, and~Section~8.1) are proved from explicit counting, bijectivity, shrinking, scale-separation, index, stabilizer, surjectivity, directed-prime, formal-group-law, Frobenius-annihilation, and bounded and generic limit hypotheses established on paper in the geometric setting, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~A and~B, Propositions~5.1, 6.2, 6.4, and~8.1, Lemmas~2.1, 6.1, 6.3, and~7.2, Theorem~7.1, and all geometric semiabelian-variety and formal-group steps are not formalized as stated.}
+\footnotetext[2]{\raggedright\fontsize{6.6}{7.8}\selectfont Lean source link (when available): \href{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/main/lean}{\nolinkurl{https://github.com/david44hello/paper_full-mordell-lang-positive-characteristic/tree/main/lean}}}
 }
 \setcounter{footnote}{2}
 
@@ -590,21 +592,21 @@ Just as in Section~\ref{subsec:extraction}, we work inside the formal category. 
 \item a single point $F^{h_{i,n}} w_i$ with domain $W_i$;
 \item a consecutive sum of such terms whose formal image is a smooth subgroup $\mathcal{H}$, plus an error $\delta_n \in \mathcal{H}$ with $\ell(\delta_n) / s_{\mathrm{last},n} \to +\infty$, with domain $\mathcal{H}$.
 \end{enumerate}
-We obtain $d_n$ from the product of the block domains by a fixed formal morphism over $k$ that sends $0$ to $0$. Whenever a block is present, we have that the ratio of its first scale to $\ell(d_n)$ lies between two fixed positive constants. For $d_n = 0$, we use no blocks.
+We obtain $d_n$ from the product of the block domains by a fixed formal morphism over $k$ that sends $0$ to $0$. If the list is nonempty, the first scale of the entire list is bounded above and below by fixed positive multiples of the depth of $d_n$. For $d_n = 0$, we use no blocks.
 
 For a nonzero sequence $d_n$, we write $d_n = F^{h_{1,n}} v_{1,n}$ with $v_{1,n} \in M \setminus FM$ as in Section~\ref{subsec:scales}. Since $d_n \to 0$, we have $h_{1,n} \to +\infty$, and by the depth bounds on $M \setminus FM$, we check that $q^{h_{1,n}} / \ell(d_n)$ lies between two positive constants. We let $w_1 \in M \setminus FM$ be the limit of $v_{1,n}$ and subtract $F^{h_{1,n}} w_1$. For every fixed $A > 0$, we know that the remainder lies in $F^{h_{1,n} + A} M$ on a large set. We repeat this step on any nonzero remainder; if this process stops, we obtain singleton blocks with addition as the formal map.
 
-Suppose that extraction does not stop. As $j$ grows, the closed formal subgroups generated by $\{W_i : i \ge j\}$ stabilize by noetherianity at a positive-dimensional formal subgroup $\mathcal{H}$ (each nonzero $w_i$ has a locus $W_i$ of positive dimension). We fix $j$ in the stable range. The formal images of the sums from $j$ through $r$ stabilize by dimension at an integral formal locus $W_* \subseteq \mathcal{H}$, and we claim that
+Suppose that extraction does not stop. As $j$ grows, the closed formal subgroups generated by $\{W_i : i \ge j\}$ stabilize by noetherianity at a positive-dimensional formal subgroup $\mathcal{H}$ (each nonzero $w_i$ has a locus $W_i$ of positive dimension). We fix $j$ in the stable range. The formal images of the sums from $j$ through $m$ stabilize by dimension at an integral formal locus $W_* \subseteq \mathcal{H}$ for $m \ge r$, and we claim that
 \begin{equation}\label{eq:Wstar-H}
 W_* = \mathcal{H}.
 \end{equation}
-By the formal-image property on products, we verify that each later $W_i$ satisfies $W_* + W_i \subseteq W_*$. Subtraction also preserves $W_*$, since the formal automorphism $(x, y) \mapsto (x + y, y)$ maps $W_* \times W_i$ into itself and hence onto itself because $W_* \times W_i$ is integral of the same dimension. Thus we conclude that every finite signed sum of $\{W_i : i \ge j\}$ preserves $W_*$. Since $0 \in W_*$ and those loci generate $\mathcal{H}$, we obtain~\eqref{eq:Wstar-H}.
+By the formal-image property on products, each $W_i$ with $i > r$ satisfies $W_* + W_i \subseteq W_*$. Subtraction also preserves $W_*$, since $(x, y) \mapsto (x + y, y)$ maps $W_* \times W_i$ into itself and hence onto itself because $W_* \times W_i$ is integral of the same dimension. Thus every finite signed sum of the $W_i$ with $i > r$ preserves $W_*$, where $r$ is a stabilization index. This tail still generates $\mathcal{H}$ by the choice of $j$. Since $0 \in W_*$, it follows that $\mathcal{H} \subseteq W_*$, giving~\eqref{eq:Wstar-H}.
 
-We pick a finite $r$ that attains~\eqref{eq:Wstar-H} and let $z_n$ be the remainder after index $r$; thus $\ell(z_n) / s_{r,n} \to +\infty$. By Lemma~\ref{lem:smooth}, we write
+Let $z_n$ be the remainder after index $r$; thus $\ell(z_n) / s_{r,n} \to +\infty$. By Lemma~\ref{lem:smooth}, we write
 \[
 z_n = \delta_n + \sigma(e_n),
 \]
-where $e_n$ is the image of $z_n$ in $\mathcal{F}/\mathcal{H}$, $\sigma$ is the pointed slice section, and $\delta_n \in \mathcal{H}$. Since the maps are integral, we verify that both $\delta_n$ and $e_n$ have depth at least $\ell(z_n)$. We absorb $\delta_n$ into the block from $j$ through $r$ and apply induction to $e_n$ in the lower-dimensional quotient $\mathcal{F}/\mathcal{H}$, where the image of $M$ is compact, finitely generated, and $F$-stable. By comparability, the first scale of $e_n$ is separated from $s_{r,n}$. We retain the terms before $j$ as singleton blocks and compose with $\sigma$ and addition. Thus we complete the construction with finitely many extracted terms.
+where $e_n$ is the image of $z_n$ in $\mathcal{F}/\mathcal{H}$, $\sigma$ is the pointed slice section, and $\delta_n \in \mathcal{H}$. Since the maps are integral, we verify that both $\delta_n$ and $e_n$ have depth at least $\ell(z_n)$. We absorb $\delta_n$ into the block from $j$ through $r$ and apply induction to $e_n$ in the lower-dimensional quotient $\mathcal{F}/\mathcal{H}$, where the image of $M$ is compact, finitely generated, and $F$-stable. By comparability, if the quotient list for $e_n$ is nonempty, its first scale is at least a positive multiple of $\ell(e_n) \ge \ell(z_n)$ and hence separated from $s_{r,n}$. We retain the terms before $j$ as singleton blocks and compose with $\sigma$ and addition. Thus we complete the construction with finitely many extracted terms.
 
 \subsection{Proof of \texorpdfstring{Theorem~\ref{thm:compact}}{Theorem 7.1}}\label{subsec:proof-thm71}
 
@@ -688,11 +690,11 @@ With Theorem~A, we prove the finite-rank conjecture of Ghioca and Moosa~\cite[Co
 Let $X \subseteq G$ be an arbitrary closed subvariety. By Theorem~A, every irreducible component of the Zariski closure of $X(L) \cap \Gamma$ is special. Can one bound the number of these components effectively in terms of the degree and dimension of $X$, the rational rank of $\Gamma$, and the geometry of $G$?
 \end{question}
 
-In our proof, we use an ultrafilter to pick separated scales and apply noetherianity in Sections~\ref{sec:boundary} and~\ref{sec:compact}, so we do not bound the exponent $c$ in Lemma~\ref{lem:index} or the number of special components effectively. If we could make $c$ and the number of scales explicit, then we would obtain effective bounds in positive characteristic even with unbounded $p$-power division.
+In our proof, we use an ultrafilter to pick separated scales and apply noetherianity in Sections~\ref{sec:boundary} and~\ref{sec:compact}, so we do not bound the exponent $c$ in Lemma~\ref{lem:index} or the number of special components effectively. Making $c$ and the number of scales explicit would be possible steps toward effectivity with unbounded $p$-power division, while passing to a uniform count of all special components remains open.
 
 \section*{Acknowledgments}
 
-This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{99}
 
